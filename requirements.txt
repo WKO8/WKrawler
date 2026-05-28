@@ -1,0 +1,9 @@
+httpx[http2]
+selectolax
+networkx
+pandas
+openpyxl
+pydantic
+playwright
+python-dotenv
+names-dataset
