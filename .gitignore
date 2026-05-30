@@ -3,4 +3,4 @@ __pycache__/
 .env
 resultado_teste.txt
 __init__.py
-report_*
+reports/

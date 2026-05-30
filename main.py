@@ -1,49 +1,51 @@
 import asyncio
 import sys
-import re
-from datetime import datetime
-from urllib.parse import urlparse
+import os
 from src.core.crawler import AsyncCrawler
-from src.core.parser import get_nd
 
 async def main():
     if len(sys.argv) < 2:
-        print("Uso: python main.py <URL_RAIZ> [profundidade]")
+        print("Uso: python main.py <URL_RAIZ> [profundidade] [--engine curl|spa]")
+        print("Exemplo: python main.py https://example.com 1 --engine spa")
         return
 
     root_url = sys.argv[1]
-    depth = int(sys.argv[2]) if len(sys.argv) > 2 else 2
-    
-    # Extrai o nome do site para o relatório
-    parsed_url = urlparse(root_url)
-    domain = parsed_url.netloc if parsed_url.netloc else parsed_url.path.split('/')[0]
-    
-    domain_parts = domain.split('.')
-    if domain.endswith('.onion'):
-        site_name = domain_parts[0]
-        print("[!] Link .onion detectado. Ativando suporte à rede Tor (SOCKS5 127.0.0.1:9050).")
-        print("[!] Certifique-se de que o serviço Tor (ou Tor Browser) esteja rodando.")
-    else:
-        site_name = domain_parts[0] if domain_parts[0] != 'www' else (domain_parts[1] if len(domain_parts) > 1 else domain_parts[0])
-    
-    site_name = re.sub(r'[^a-zA-Z0-9]', '_', site_name)
-    
-    timestamp = datetime.now().strftime("%d-%m-%Y-%H_%M_%S")
-    filename = f"report_{site_name}_{timestamp}.txt"
-    
-    print("[*] Preparando ambiente...")
-    if get_nd() is None:
-        print("[!] Não foi possível carregar a base de nomes. Verifique a memória RAM.")
+    depth = int(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else 2
 
-    crawler = AsyncCrawler(root_url, max_depth=depth, max_concurrency=5)
+    engine = "curl"
+    if "--engine" in sys.argv:
+        idx = sys.argv.index("--engine")
+        if idx + 1 < len(sys.argv):
+            engine = sys.argv[idx + 1]
     
-    print(f"[*] Iniciando motor de busca em: {root_url}")
-    await crawler.run()
+    print("="*60)
+    print("WKrawler - DFIR & Cyber Intelligence Crawler")
+    print("="*60)
+    print(f"[*] Alvo: {root_url}")
+    print(f"[*] Profundidade: {depth}")
+    print(f"[*] Modo: Forense ({engine.upper()} Engine)")
+    print("="*60)
+
+    crawler = AsyncCrawler(root_url, max_depth=depth, max_concurrency=5, engine=engine)
     
-    print(f"[*] Gerando relatórios finais em: {filename}")
-    crawler.graph_manager.export_to_txt(filename)
-    
-    print(f"[+] Relatórios gerados com sucesso!")
+    try:
+        await crawler.run()
+        
+        # Exportação do grafo de conexões identificado
+        timestamp = crawler.case_paths["root"].split("_")[-1]
+        results_file = os.path.join(crawler.case_paths["root"], "extracted_entities.txt")
+        crawler.graph_manager.export_to_txt(results_file)
+        
+        print("\n" + "="*60)
+        print(f"[+] Investigação concluída!")
+        print(f"[+] Evidências preservadas em: {crawler.case_paths['root']}")
+        print(f"[+] Entidades extraídas salvas em: {results_file}")
+        print("="*60)
+        
+    except KeyboardInterrupt:
+        print("\n[!] Interrompido pelo usuário.")
+    except Exception as e:
+        print(f"\n[!] Erro crítico: {str(e)}")
 
 if __name__ == "__main__":
     asyncio.run(main())
