@@ -1,6 +1,10 @@
 .venv/
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
 .env
-resultado_teste.txt
-__init__.py
-reports/
+*.tmp
+*.log
+reports/*
+!reports/.gitkeep
