@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
-import sys
-import os
 import argparse
+import os
+import sys
+
 from src.utils.forensics import ForensicUtils
+
 
 def main():
     parser = argparse.ArgumentParser(
-        description="WKrawler DFIR - Verificador Independente de Integridade em 3 Etapas (ISO/IEC 27037:2012)",
+        description=(
+            "WKrawler DFIR - Verificador Independente de Integridade em 3 Etapas "
+            "(ISO/IEC 27037:2012)"
+        ),
         formatter_class=argparse.RawTextHelpFormatter,
     )
     parser.add_argument(
         "case_path",
-        help="Caminho do diretório do caso (ex: reports/exemplo_com_2026-08-13_12-00-00 ou pasta evidence/)"
+        help="Caminho do diretório do caso (ex: reports/exemplo_com_2026-08-13_12-00-00 ou pasta evidence/)",
     )
     parser.add_argument(
-        "-k", "--trusted-pubkey",
+        "-k",
+        "--trusted-pubkey",
         type=str,
         default=None,
-        help="Caminho do arquivo PEM da chave pública confiável do perito para confronto e validação"
+        help="Caminho do arquivo PEM da chave pública confiável do perito para confronto e validação",
     )
 
     args = parser.parse_args()
@@ -54,9 +60,7 @@ def main():
     print()
 
     is_valid = ForensicUtils.verify_integrity_seal(
-        manifest_path=manifest_path,
-        sig_path=sig_path,
-        trusted_pubkey_path=trusted_pubkey
+        manifest_path=manifest_path, sig_path=sig_path, trusted_pubkey_path=trusted_pubkey
     )
 
     print("\n" + "=" * 70)
@@ -66,6 +70,7 @@ def main():
     else:
         print("[!] AUDITORIA FALHOU: ADULTERAÇÃO OU QUEBRA DE INTEGRIDADE DETECTADA!")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

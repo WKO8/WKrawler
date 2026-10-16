@@ -1,8 +1,12 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
 import argparse
 import asyncio
 import os
 import signal
 import sys
+
 from src.core.crawler import AsyncCrawler
 from src.utils.proxy_manager import proxy_manager
 from src.utils.tor_manager import tor_manager
@@ -25,7 +29,11 @@ async def main():
         "--engine",
         choices=["native", "curl", "spa"],
         default="native",
-        help="Motor de captura:\n  native: cURL nativo (/usr/bin/curl com --trace-ascii --trace-time)\n  spa   : Playwright Chromium para Single Page Applications",
+        help=(
+            "Motor de captura:\n"
+            "  native: cURL nativo (/usr/bin/curl com --trace-ascii --trace-time)\n"
+            "  spa   : Playwright Chromium para Single Page Applications"
+        ),
     )
     parser.add_argument(
         "--tor",
@@ -102,7 +110,31 @@ async def main():
         "--concurrency",
         type=int,
         default=5,
-        help="Concorrência assíncrona máxima de requisições (padrão: 5)",
+        help="Concorrência assíncrona máxima de requisições de rede (padrão: 5)",
+    )
+    parser.add_argument(
+        "--parser-concurrency",
+        type=int,
+        default=4,
+        help="Quantidade de workers paralelos para análise de HTML e extração de artefatos (padrão: 4)",
+    )
+    parser.add_argument(
+        "--download-concurrency",
+        type=int,
+        default=4,
+        help="Quantidade de workers paralelos para download e análise EXIF de anexos (padrão: 4)",
+    )
+    parser.add_argument(
+        "--hasher-concurrency",
+        type=int,
+        default=2,
+        help="Quantidade de workers para cálculo de integridade SHA-256/SHA-512 (padrão: 2)",
+    )
+    parser.add_argument(
+        "--screenshot-concurrency",
+        type=int,
+        default=4,
+        help="Quantidade de workers paralelos com Browser Pool para captura de screenshots (padrão: 4)",
     )
     parser.add_argument(
         "--timeout",
@@ -130,11 +162,24 @@ async def main():
     if args.case_id:
         print(f"[*] Caso / IPL: {args.case_id}")
     if args.investigator_name:
-        print(f"[*] Responsável: {args.investigator_name} (Matrícula: {args.badge_id or 'N/A'}) - {args.agency or 'N/A'}")
-    print(f"[*] Assinatura Digital: Ed25519 (Chave Assimétrica Pericial)")
+        print(
+            f"[*] Responsável: {args.investigator_name} "
+            f"(Matrícula: {args.badge_id or 'N/A'}) - {args.agency or 'N/A'}"
+        )
+    print("[*] Assinatura Digital: Ed25519 (Chave Assimétrica Pericial)")
     print(f"[*] Carimbo do Tempo: TSA RFC 3161 ({args.tsa_url})")
+    print(
+        f"[*] Pipeline Paralelo: Coleta({args.concurrency}) |"
+        f" Parser({args.parser_concurrency}) |"
+        f" Anexos/EXIF({args.download_concurrency}) |"
+        f" Screenshots({args.screenshot_concurrency if args.capture_screenshot else 0}) |"
+        f" Hasher({args.hasher_concurrency})"
+    )
     if args.capture_screenshot:
-        print("[*] Fixação Visual: Captura de Screenshots Habilitada")
+        print(
+            "[*] Fixação Visual: Captura de Screenshots com Browser Pool Habilitada "
+            f"({args.screenshot_concurrency} workers)"
+        )
     if args.pcap:
         print(f"[*] Captura PCAP: Ativada na interface '{args.pcap_interface}' via tcpdump")
     if keywords:
@@ -151,6 +196,10 @@ async def main():
         root_url=root_url,
         max_depth=depth,
         max_concurrency=args.concurrency,
+        parser_concurrency=args.parser_concurrency,
+        download_concurrency=args.download_concurrency,
+        hasher_concurrency=args.hasher_concurrency,
+        screenshot_concurrency=args.screenshot_concurrency,
         engine=engine,
         profile=profile,
         keywords=keywords,
@@ -191,13 +240,14 @@ async def main():
     except KeyboardInterrupt:
         print("\n[!] Interrompido pelo usuário.")
     except Exception as e:
-        print(f"\n[!] Erro crítico: {str(e)}")
+        print(f"\n[!] Erro crítico: {e!s}")
     finally:
         if use_tor:
             tor_manager.stop()
 
 
 if __name__ == "__main__":
+
     def signal_handler(sig, frame):
         print("\n[!] Encerrando graciosamente...")
         tor_manager.stop()
