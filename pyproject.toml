@@ -1,0 +1,27 @@
+[project]
+name = "wkrawler"
+version = "0.2.0"
+description = "WKrawler - DFIR & Dark Net Forensic Web Crawler (ISO/IEC 27037:2012)"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "ASYNC", "G", "RUF"]
+ignore = []
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-first-party = ["src"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+pythonPlatform = "Linux"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "basic"
+reportMissingImports = true
+reportMissingTypeStubs = false
