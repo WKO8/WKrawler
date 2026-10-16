@@ -47,6 +47,22 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
   - Carteiras **Bitcoin (BTC)**, **Ethereum (ETH)**, **Solana (SOL)**, **Dogecoin (DOGE)**, **Monero (XMR)**, **Tron / USDT-TRC20 (TRX)**, **Litecoin (LTC)** e **Ripple (XRP)**.
 - **Extração de Artefatos Críticos da Dark Net**:
   - Blocos de **Chaves Públicas PGP/GPG**, endereços **Onion v3** (56 caracteres), endereços **IPv4/IPv6**, **Chaves Públicas SSH** e **Hashes de Senhas** (bcrypt, sha512crypt, sha256crypt, md5crypt, NTLM).
+- **Arquitetura Paralela Multithread em 4 Estágios (Alta Performance & ISO/IEC 27037)**:
+  - **Estágio 1 (Coleta de Rede)**: Aquisição das páginas HTML e traces cURL sem bloqueio por tarefas de processamento de CPU.
+  - **Estágio 2 (Extração de Artefatos & Links)**: Execução paralela de parsing DOM Selectolax, expressões regulares e validação de nomes civis e identificações em thread pool dedicada.
+  - **Estágio 3 (Download & EXIF de Anexos)**: Download concorrente com isolamento Tor e deduplicação de URLs, executando `exiftool -j -g` e gerando `.exif.json`.
+  - **Estágio 4 (Integridade Criptográfica em Streaming)**: Fila assíncrona calculando SHA-256 e SHA-512 continuamente assim que os arquivos são gravados, mantendo 100% de conformidade com a ISO/IEC 27037:2012 e a Cadeia de Custódia.
+- **Extração OSINT & Documentos de Identificação Civil (Nacional & Internacional)**:
+  - **Brasil**: CPF (com validação matemática oficial Módulo 11 contra ruídos) e CNPJ.
+  - **Estados Unidos**: Social Security Number (SSN) com validação de regras de área/grupo/serial.
+  - **Espanha**: DNI e NIE com cálculo oficial da letra de controle.
+  - **Itália**: Codice Fiscale (16 caracteres alfanuméricos).
+  - **Reino Unido**: National Insurance Number (NINO) segundo as regras da HMRC.
+  - **Rússia**: СНИЛС (SNILS) com soma ponderada e ИНН (INN) de 10 e 12 dígitos com verificação de pesos.
+- **Engenharia de Planilhas Excel (.xlsx) Sem Limite de Células e Sem Perda de Dados**:
+  - Saneamento prévio de caracteres de controle incompatíveis com OpenXML (`[\x00-\x08\x0b\x0c\x0e-\x1f]`).
+  - Reestruturação da aba "Geral" em um dashboard quantitativo de métricas e contagens periciais.
+  - Particionamento automático em linhas vinculadas (*Multi-row Chunking* - `Parte 1/N`, `Parte 2/N`) para textos que excedam 30.000 caracteres (como milhares de URLs em *Repetições*, metadados brutos em *Anexos & EXIF*, e blocos PGP em *Artefatos*), garantindo que **100% da informação seja preservada na planilha sem truncamentos**.
 - **Relatório Excel Multi-Aba & TXT**:
   - Exportação em relatório TXT e Planilha Excel (.xlsx) com 5 abas (Geral, Repetições, Rastreabilidade de Cliques, Anexos & EXIF, Artefatos & Dark Net).
 
@@ -88,17 +104,22 @@ docker run --rm -v $(pwd)/reports:/app/reports wkrawler http://v2c7...onion 2 --
 python main.py http://v2c7...onion 2 --tor --case-id "IPL-2026/001" --investigator-name "Perito Fulano" --badge-id "98765-PC" --agency "Polícia Científica" --capture-screenshot --keywords "fraude,drogas,armas"
 ```
 
-**2. Coleta com Captura de Tráfego de Rede Bruto (.pcap) via tcpdump:**
+**2. Coleta de Alta Performance em Fóruns Extensos com Paralelização Personalizada do Pipeline:**
+```bash
+python main.py http://v2c7...onion 3 --tor --concurrency 8 --parser-concurrency 6 --download-concurrency 8 --hasher-concurrency 4 --capture-screenshot
+```
+
+**3. Coleta com Captura de Tráfego de Rede Bruto (.pcap) via tcpdump:**
 ```bash
 python main.py https://exemplo.com 2 --pcap --pcap-interface eth0
 ```
 
-**3. Renderização de Aplicação JS / SPA com Carimbo TSA Customizado:**
+**4. Renderização de Aplicação JS / SPA com Carimbo TSA Customizado:**
 ```bash
 python main.py https://exemplo.com 2 --engine spa --tsa-url http://timestamp.digicert.com
 ```
 
-**4. Verificação Independente do Caso (Auditoria Forense de Integridade):**
+**5. Verificação Independente do Caso (Auditoria Forense de Integridade):**
 ```bash
 # Validação direta:
 python verify_case.py reports/exemplo_com_2026-08-13_12-00-00
@@ -128,3 +149,5 @@ Cada investigação gera um diretório autônomo em `reports/<dominio_timestamp>
   - `files/`: Anexos baixados via cURL Tor e arquivos de metadados brutos `req_XXXX_filename.exif.json`.
 - `cookies/`:
   - `cookies.txt`: Cookie jar no formato oficial Netscape HTTP Cookie File.
+
+

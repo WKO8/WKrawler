@@ -1,0 +1,174 @@
+{
+  "metadata": {
+    "corpus_name": "WKrawler Synthetic Controlled Corpus",
+    "version": "2.0.0",
+    "created_at_utc": "2026-10-01T12:00:00Z",
+    "description": "Oráculo de referência anotado para validação pericial e benchmark do WKrawler",
+    "total_pages": 5,
+    "max_depth": 2
+  },
+  "pages": {
+    "/index.html": {
+      "depth": 0,
+      "requires_js": false,
+      "links": [
+        "/static_subpage.html",
+        "/dynamic_spa.html",
+        "/negative_decoys.html"
+      ],
+      "attachments": [
+        "/files/sample_image.png"
+      ],
+      "entities": {
+        "emails": [
+          "perito.responsavel@cyberonelab.org",
+          "contato@laboratorio-forense.teste"
+        ],
+        "phones": [
+          "+55 (35) 3729-9000"
+        ],
+        "cpfs": [
+          "529.982.247-25"
+        ],
+        "ssns": [
+          "123-45-6789"
+        ],
+        "btc_wallets": [
+          "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
+        ],
+        "eth_wallets": [
+          "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
+        ]
+      }
+    },
+    "/static_subpage.html": {
+      "depth": 1,
+      "requires_js": false,
+      "links": [
+        "/index.html",
+        "/static_deep.html"
+      ],
+      "attachments": [
+        "/files/sample_doc.pdf"
+      ],
+      "entities": {
+        "dnis": [
+          "12345678Z"
+        ],
+        "codice_fiscale": [
+          "RSSMRA85M01H501Z"
+        ],
+        "xmr_wallets": [
+          "48ahrg9o8Y6Z2fXk9iP1qE3T8yL5W0s7d4F1g8J3k5L0p9Q8w7E6r5T4y3U2i1O0p9A8s7D6f5G4h3J2k1L0z9X8c7V6b5N4m3"
+        ],
+        "onion_addresses": [
+          "exemplo56caracteresonionv3controladolaboratoriopericial1.onion"
+        ],
+        "usernames": [
+          "@alvo_investigado",
+          "alvo_investigado"
+        ],
+        "pgp_keys_present": true
+      }
+    },
+    "/static_deep.html": {
+      "depth": 2,
+      "requires_js": false,
+      "links": [
+        "/static_subpage.html",
+        "/index.html"
+      ],
+      "attachments": [],
+      "entities": {
+        "ninos": [
+          "JH123456A"
+        ],
+        "snils": [
+          "112-233-445 95"
+        ],
+        "inns": [
+          "7707083893"
+        ],
+        "sol_wallets": [
+          "7UX2i7SucgLMQcfZ75s3VXmZZY4YRUyJN9X1AhfTc3KA"
+        ],
+        "ltc_wallets": [
+          "LTC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"
+        ],
+        "usernames": [
+          "@operador_deep_node",
+          "operador_deep_node"
+        ],
+        "emails": [
+          "deep.analyst@cyberonelab.org"
+        ]
+      }
+    },
+    "/dynamic_spa.html": {
+      "depth": 1,
+      "requires_js": true,
+      "links": [
+        "/index.html",
+        "/static_subpage.html"
+      ],
+      "attachments": [],
+      "entities": {
+        "emails": [
+          "spa.analyst@cyberonelab.org"
+        ],
+        "doge_wallets": [
+          "D6g1Gq8p9A7s5D3f2G1h0J9k8L7z6X5c4V"
+        ],
+        "xrp_wallets": [
+          "rEb8TK3gBgk5auZyybMfgdH2rN2HSZyUys"
+        ]
+      }
+    },
+    "/negative_decoys.html": {
+      "depth": 1,
+      "requires_js": false,
+      "links": [
+        "/index.html"
+      ],
+      "attachments": [],
+      "entities": {},
+      "decoys": {
+        "cpfs": [
+          "111.111.111-11",
+          "222.222.222-22",
+          "123.456.789-00"
+        ],
+        "ssns": [
+          "000-12-3456",
+          "666-12-3456",
+          "900-12-3456"
+        ],
+        "dnis": [
+          "12345678A"
+        ],
+        "ninos": [
+          "GB 12 34 56 A"
+        ],
+        "snils": [
+          "112-233-445 00"
+        ],
+        "inns": [
+          "1234567890"
+        ],
+        "emails": [
+          "perito@@dominio..teste",
+          "investigador@invalido"
+        ],
+        "eth_wallets": [
+          "0xZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+        ],
+        "btc_wallets": [
+          "1A1zP1eP5QGefi2DMPTfTL5SLmv7Divf0OIl"
+        ]
+      },
+      "out_of_scope_links": [
+        "http://servidor-externo-proibido.teste/vazamento_dados.html"
+      ]
+    }
+  }
+}
