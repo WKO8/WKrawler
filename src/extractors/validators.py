@@ -1,8 +1,7 @@
-"""National and International Civil Identity Document Validators.
+"""National and international civil identity document validators.
 
 Implements official mathematical verification algorithms (Modulo 11, control letters,
 weighted sum checksums) according to respective civil identification standards.
-Adheres to Single Responsibility Principle (SRP) and Interface Segregation (ISP).
 """
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ from src.interfaces.base_extractor import IDocumentValidator
 
 
 class CPFValidator(IDocumentValidator):
-    """Validação oficial do CPF brasileiro via algoritmo Módulo 11 (Receita Federal do Brasil)."""
+    """Brazilian CPF validation via Modulo 11 check digits."""
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
@@ -23,7 +22,7 @@ class CPFValidator(IDocumentValidator):
         if len(digits) != 11 or len(set(digits)) == 1:
             return False
 
-        # Primeiro dígito verificador
+        # First check digit
         s1 = sum(digits[i] * (10 - i) for i in range(9))
         r1 = (s1 * 10) % 11
         if r1 == 10:
@@ -31,7 +30,7 @@ class CPFValidator(IDocumentValidator):
         if r1 != digits[9]:
             return False
 
-        # Segundo dígito verificador
+        # Second check digit
         s2 = sum(digits[i] * (11 - i) for i in range(10))
         r2 = (s2 * 10) % 11
         if r2 == 10:
@@ -40,7 +39,7 @@ class CPFValidator(IDocumentValidator):
 
 
 class CNPJValidator(IDocumentValidator):
-    """Validação oficial de CNPJ brasileiro com verificação de dígitos verificadores (Módulo 11)."""
+    """Brazilian CNPJ validation via Modulo 11 check digits."""
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
@@ -64,11 +63,7 @@ class CNPJValidator(IDocumentValidator):
 
 
 class SSNValidator(IDocumentValidator):
-    """Validação do Social Security Number (SSN - Estados Unidos).
-
-    Verifica estrutura de área (não 000, 666 ou 900-999), grupo (não 00)
-    e número serial (não 0000).
-    """
+    """US Social Security Number (SSN) format and range validation."""
 
     _PATTERN = re.compile(r"^(?!000|666|9\d{2})\d{3}-(?!00)\d{2}-(?!0000)\d{4}$")
 
@@ -80,11 +75,7 @@ class SSNValidator(IDocumentValidator):
 
 
 class DNIValidator(IDocumentValidator):
-    """Validação oficial do Documento Nacional de Identidad / NIE (Espanha).
-
-    Aplica o algoritmo oficial da Polícia Nacional e Dirección General de la Policía
-    calculando a letra de controle sobre o módulo 23.
-    """
+    """Spanish DNI and NIE validation via Modulo 23 control character."""
 
     _CONTROL_CHARS = "TRWAGMYFPDXBNJZSQVHLCKE"
     _NIE_PREFIX: ClassVar[dict[str, str]] = {"X": "0", "Y": "1", "Z": "2"}
@@ -110,7 +101,7 @@ class DNIValidator(IDocumentValidator):
 
 
 class CodiceFiscaleValidator(IDocumentValidator):
-    """Validação do Codice Fiscale (Itália - Agenzia delle Entrate)."""
+    """Italian Codice Fiscale alphanumeric format validation."""
 
     _PATTERN = re.compile(r"^[A-Z]{6}\d{2}[A-EHLMPR-T][0-3]\d[A-Z]\d{3}[A-Z]$", re.IGNORECASE)
 
@@ -122,7 +113,7 @@ class CodiceFiscaleValidator(IDocumentValidator):
 
 
 class NINOValidator(IDocumentValidator):
-    """Validação do National Insurance Number (NINO - Reino Unido - HMRC)."""
+    """UK National Insurance Number (NINO) format validation."""
 
     _PATTERN = re.compile(
         r"^(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z]{2}\s*\d{2}\s*\d{2}\s*\d{2}\s*[A-D]$", re.IGNORECASE
@@ -136,10 +127,7 @@ class NINOValidator(IDocumentValidator):
 
 
 class SNILSValidator(IDocumentValidator):
-    """Validação oficial do СНИЛС (Rússia - Fundo de Pensões).
-
-    Aplica o algoritmo de soma ponderada (pesos 9 a 1) e validação dos 2 dígitos de controle.
-    """
+    """Russian SNILS validation via weighted sum check digits."""
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
@@ -166,10 +154,7 @@ class SNILSValidator(IDocumentValidator):
 
 
 class INNValidator(IDocumentValidator):
-    """Validação oficial do ИНН (Rússia - Serviço Fiscal Federal).
-
-    Aplica pesos oficiais para pessoa jurídica (10 dígitos) e pessoa física (12 dígitos).
-    """
+    """Russian INN validation for 10-digit legal entities and 12-digit individuals."""
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):

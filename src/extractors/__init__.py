@@ -1,6 +1,5 @@
-"""Forensic Extractors and Document Validators for WKrawler.
+"""Forensic extractors and document validators for WKrawler.
 
-Adheres to Single Responsibility Principle (SRP).
 Provides specialized extractors for national and international civil IDs,
 cryptocurrency wallets, PGP keys, onion services, and personal identifiers.
 """

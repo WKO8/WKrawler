@@ -1,6 +1,6 @@
 """Forensic Utilities and DFIR Chain of Custody Facade (ISO/IEC 27037:2012).
 
-Acts as a backward-compatible Facade (GoF) delegating to specialized services:
+Provides a backward-compatible interface delegating to specialized services:
 - StreamingHashService & CaseIntegrityTracker (src.forensics.integrity)
 - Ed25519Signer (src.forensics.signing)
 - Rfc3161TsaClient (src.forensics.timestamp)

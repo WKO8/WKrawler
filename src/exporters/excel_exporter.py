@@ -241,6 +241,8 @@ class ExcelReportExporter(IReportExporter):
                 ("Endereço IP", "ip_addresses"),
                 ("Chave Pública SSH", "ssh_keys"),
                 ("Hash de Senha", "password_hashes"),
+                ("Nome Identificado", "names"),
+                ("Endereço Físico / CEP", "addresses"),
             ]
 
             for node, data in graph.graph.nodes(data=True):

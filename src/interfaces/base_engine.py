@@ -36,10 +36,10 @@ class EngineCaptureResult(BaseModel):
 
 
 class ICrawlEngine(ABC):
-    """Abstract Base Class (Interface) for forensic crawl engines.
+    """Abstract base class for forensic crawl engines.
 
-    Adheres to Open/Closed Principle (OCP) and Liskov Substitution Principle (LSP).
-    Any engine (Curl, Playwright, Headless Chrome, etc.) can be plugged into WKrawler.
+    Provides a uniform interface for network acquisition engines
+    (e.g., Curl, Playwright, Headless Chrome).
     """
 
     @abstractmethod

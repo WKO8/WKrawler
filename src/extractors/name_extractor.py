@@ -1,4 +1,4 @@
-"""Forensic Name Extractor with NLP filtering and dictionary validation."""
+"""Forensic Name Extractor with NLP filtering, international Unicode support, and dictionary validation."""
 
 from __future__ import annotations
 
@@ -29,10 +29,14 @@ def get_names_dataset() -> Any:
 
 
 class ForensicNameExtractor:
-    """Extracts and refines person names from text while eliminating noisy UI words."""
+    """Extracts and refines person names internationally from text while eliminating noisy UI words."""
+
+    # International Unicode Word Pattern: Latin (basic + extended) + Cyrillic
+    _WORD = r"[A-ZÀ-ÖØ-ÝĀ-žА-ЯЁ][a-zà-öø-ÿā-žа-яё]{1,20}"
+    _CONNECTOR = r"(?:de|da|do|dos|das|del|de\s+la|du|des|di|della|van|von|der|den|bin|ibn|al|el|of|mc|mac)"
 
     NAME_REGEX = re.compile(
-        r"\b[A-ZÀ-Ú][a-zà-ú]{1,15}(?:[\s\-_./]+(?:de|da|do|dos|das|van|von|bin|al|du|del|la|le|di|of|[\s\-_./]+)?[A-ZÀ-Ú][a-zà-ú]{1,15}){1,4}\b"
+        rf"\b{_WORD}(?:[-']{_WORD})?(?:[ \t]+(?:{_CONNECTOR}[ \t]+)?{_WORD}(?:[-']{_WORD})?){{1,4}}\b"
     )
 
     NAME_CONNECTORS: ClassVar[set[str]] = {
@@ -41,200 +45,269 @@ class ForensicNameExtractor:
         "do",
         "dos",
         "das",
+        "del",
+        "de la",
+        "du",
+        "des",
+        "di",
+        "della",
         "van",
         "von",
+        "der",
+        "den",
         "bin",
+        "ibn",
         "al",
-        "du",
-        "del",
-        "la",
-        "le",
-        "di",
+        "el",
         "of",
+        "mc",
+        "mac",
+        "o'",
     }
 
-    TITLE_PREFIXES: ClassVar[set[str]] = {"adv", "adv.", "dr", "dr.", "dra", "dra.", "prof", "prof."}
-
-    FORBIDDEN_WORDS: ClassVar[set[str]] = {
-        "Acesso",
-        "Entrar",
-        "Login",
-        "Menu",
-        "Início",
-        "Home",
-        "Contato",
-        "Sobre",
-        "Serviços",
-        "Servicos",
-        "Produtos",
-        "Blog",
-        "Aprenda",
-        "Curso",
-        "Cursos",
-        "Política",
-        "Privacidade",
-        "Termos",
-        "Uso",
-        "Direitos",
-        "Reservados",
-        "Copyright",
-        "Dashboard",
-        "Register",
-        "Sign",
-        "Search",
-        "Download",
-        "Submit",
-        "Cancel",
-        "Fechar",
-        "Procurar",
-        "Buscar",
-        "Ver",
-        "Mais",
-        "Leia",
-        "Saiba",
-        "Todas",
-        "Todos",
-        "Aqui",
-        "Voltar",
-        "Avance",
-        "Segunda",
-        "Terça",
-        "Quarta",
-        "Quinta",
-        "Sexta",
-        "Sábado",
-        "Domingo",
-        "Janeiro",
-        "Fevereiro",
-        "Março",
-        "Abril",
-        "Maio",
-        "Junho",
-        "Julho",
-        "Agosto",
-        "Setembro",
-        "Outubro",
-        "Novembro",
-        "Dezembro",
-        "Plataforma",
-        "Comunidade",
-        "Aulas",
-        "Aviso",
-        "Suporte",
-        "Ajuda",
-        "Dúvidas",
-        "Duvidas",
-        "Perguntas",
-        "Frequentes",
-        "Queremos",
-        "Informações",
-        "Informacoes",
-        "Atendimento",
-        "Carrinho",
-        "Checkout",
-        "Minha",
-        "Conta",
-        "Senha",
-        "Obrigatório",
-        "Obrigatorio",
-        "Conecte",
-        "Simples",
-        "Online",
-        "Solução",
-        "Solucao",
-        "Imóveis",
-        "Imoveis",
-        "Entrega",
-        "Solicite",
-        "Envio",
-        "Exterior",
-        "Internacional",
-        "Nacional",
-        "Disponível",
-        "Disponivel",
-        "Comentários",
-        "Comentarios",
-        "Documentos",
-        "Serviço",
-        "Servico",
-        "Brasil",
-        "Agora",
-        "Pela",
-        "Internet",
-        "Municipais",
-        "Estaduais",
-        "Federais",
-        "Estadual",
-        "Federal",
-        "Testamento",
-        "Tradução",
-        "Traducao",
-        "Juramentada",
-        "Bens",
-        "Nada",
-        "Consta",
-        "Hora",
-        "Unid",
-        "Funciona",
-        "Como",
-        "Negativa",
-        "Agendamento",
-        "Consulta",
-        "Certidão",
-        "Certidao",
-        "Certidoes",
-        "Certidões",
-        "Emitir",
-        "Emitindo",
-        "Emitidas",
-        "Urgente",
-        "Pesquisa",
-        "Empresa",
-        "Registro",
-        "Registros",
-        "Cartoriais",
-        "Cartório",
-        "Cartorio",
-        "Ouro",
-        "Preto",
-        "Sensacional",
-        "Roma",
-        "Itália",
-        "Italia",
-        "Cuiabá",
-        "Cuiaba",
-        "Manaus",
-        "Salvador",
-        "Porto",
-        "Alegre",
-        "Paulo",
-        "Rio",
-        "São",
-        "Sao",
-        "Rocketseat",
-        "Sua",
-        "Seu",
-        "Nossa",
-        "Nosso",
-        "Para",
-        "Com",
-        "Sem",
-        "Por",
+    TITLE_PREFIXES: ClassVar[set[str]] = {
+        "mr",
+        "mr.",
+        "mrs",
+        "mrs.",
+        "ms",
+        "ms.",
+        "miss",
+        "dr",
+        "dr.",
+        "dra",
+        "dra.",
+        "prof",
+        "prof.",
+        "herr",
+        "frau",
+        "sir",
+        "lord",
+        "lady",
+        "m.",
+        "mme",
+        "rev",
+        "rev.",
+        "adv",
+        "adv.",
     }
 
-    FORBIDDEN_WORDS_LOWER: ClassVar[set[str]] = {w.lower() for w in FORBIDDEN_WORDS}
+    # Domain-Agnostic Multilingual Web UI / Forum Stopwords (English, Russian, German, French, Spanish, Portuguese)
+    WEB_UI_STOPWORDS: ClassVar[set[str]] = {
+        # English / General Forum & Web Navigation
+        "home",
+        "index",
+        "member",
+        "members",
+        "page",
+        "pages",
+        "user",
+        "users",
+        "profile",
+        "profiles",
+        "author",
+        "authors",
+        "account",
+        "accounts",
+        "login",
+        "logout",
+        "register",
+        "signup",
+        "sign",
+        "password",
+        "search",
+        "download",
+        "upload",
+        "submit",
+        "cancel",
+        "reply",
+        "quote",
+        "thread",
+        "threads",
+        "forum",
+        "forums",
+        "post",
+        "posts",
+        "topic",
+        "topics",
+        "category",
+        "categories",
+        "dashboard",
+        "settings",
+        "options",
+        "privacy",
+        "terms",
+        "policy",
+        "faq",
+        "help",
+        "support",
+        "contact",
+        "about",
+        "rules",
+        "security",
+        "cart",
+        "checkout",
+        "buy",
+        "sell",
+        "order",
+        "orders",
+        "market",
+        "vendor",
+        "feedback",
+        "escrow",
+        "message",
+        "messages",
+        "inbox",
+        "view",
+        "more",
+        "next",
+        "prev",
+        "previous",
+        "all",
+        "online",
+        "offline",
+        "moderator",
+        "staff",
+        "admin",
+        "administrator",
+        "banned",
+        "default",
+        "copyright",
+        # Contact and Communication Field Headers
+        "phone",
+        "telephone",
+        "mobile",
+        "cellphone",
+        "email",
+        "mail",
+        "tel",
+        "fax",
+        "address",
+        # Common Street, Architectural, and Spatial Designators (Avoids false positive names like Baker Street)
+        "street",
+        "avenue",
+        "road",
+        "boulevard",
+        "drive",
+        "lane",
+        "way",
+        "court",
+        "place",
+        "square",
+        "terrace",
+        "highway",
+        "parkway",
+        "alley",
+        "circle",
+        "bureau",
+        "office",
+        "safehouse",
+        "building",
+        "center",
+        "centre",
+        "hotel",
+        "bank",
+        "hospital",
+        "club",
+        "station",
+        "airport",
+        "university",
+        "school",
+        "church",
+        "city",
+        "state",
+        "country",
+        # Romance languages (Portuguese / Spanish / French / Italian)
+        "inicio",
+        "acesso",
+        "entrar",
+        "sair",
+        "cadastro",
+        "cadastre",
+        "senha",
+        "buscar",
+        "pesquisa",
+        "contato",
+        "ajuda",
+        "suporte",
+        "termos",
+        "privacidade",
+        "painel",
+        "configuracoes",
+        "usuario",
+        "usuarios",
+        "perfil",
+        "mensagem",
+        "mensagens",
+        "topico",
+        "topicos",
+        "respostas",
+        "carrinho",
+        "comprar",
+        "vender",
+        "accueil",
+        "connexion",
+        "deconnexion",
+        "inscription",
+        "recherche",
+        "aide",
+        "confidentialite",
+        "parametres",
+        "utilisateur",
+        "utilisateurs",
+        "sujets",
+        "panier",
+        # German
+        "startseite",
+        "anmelden",
+        "abmelden",
+        "registrieren",
+        "suche",
+        "hilfe",
+        "kontakt",
+        "datenschutz",
+        "einstellungen",
+        "benutzer",
+        "nachrichten",
+        "themen",
+        "beiträge",
+        "warenkorb",
+        # Russian
+        "главная",
+        "вход",
+        "выход",
+        "регистрация",
+        "поиск",
+        "помощь",
+        "контакты",
+        "настройки",
+        "профиль",
+        "пользователь",
+        "сообщения",
+        "темы",
+        "корзина",
+        "форум",
+        "правила",
+        "отзывы",
+        "гарант",
+        "сделка",
+    }
+
+    FORBIDDEN_WORDS: ClassVar[set[str]] = WEB_UI_STOPWORDS
+    FORBIDDEN_WORDS_LOWER: ClassVar[set[str]] = {w.lower() for w in WEB_UI_STOPWORDS}
 
     @classmethod
     def clean_name(cls, name: str) -> str:
-        """Sanitizes candidate name by removing punctuation and collapsing spaces."""
+        """Sanitizes candidate name by removing non-alphabetic/punctuation and collapsing spaces."""
         if not name:
             return ""
-        cleaned = re.sub(r"[^a-zA-ZÀ-ÿ\s]+", " ", name)
+        cleaned = re.sub(r"[^\w\s\-']+", " ", name)
+        cleaned = re.sub(r"[\d_]+", " ", cleaned)
         return " ".join(cleaned.split()).strip()
 
     @classmethod
     def is_valid_name(cls, candidate: str) -> str | None:
-        """Validates if a candidate is a human name using dictionary datasets and linguistic rules."""
+        """Validates if a candidate is an authentic human name using dictionary datasets and linguistic rules."""
         words = candidate.split()
         if not words or len(words) < 2:
             return None
@@ -245,13 +318,46 @@ class ForensicNameExtractor:
         if len(words) < 2:
             return None
 
+        if any(w.lower() in cls.FORBIDDEN_WORDS_LOWER for w in words):
+            return None
+
         nd = get_names_dataset()
         if not nd:
-            if any(w.lower() in cls.FORBIDDEN_WORDS_LOWER for w in words):
-                return None
             return " ".join(words)
 
-        valid_words = []
+        def _check_token(token: str) -> tuple[bool, bool]:
+            res = nd.search(token)
+            if not res:
+                # Handle hyphenated parts (e.g. Jean-Pierre)
+                subparts = token.split("-")
+                if len(subparts) > 1 and all(nd.search(sp) for sp in subparts):
+                    return True, True
+                return False, False
+
+            fn = res.get("first_name")
+            ln = res.get("last_name")
+            is_fn = False
+            is_ln = False
+
+            # Strict rank thresholding to eliminate obscure dictionary noun collisions
+            if fn and fn.get("rank"):
+                ranks = [r for r in fn["rank"].values() if r is not None]
+                if ranks and min(ranks) <= 4000:
+                    is_fn = True
+            elif fn and fn.get("country"):
+                # Meaningful population presence
+                is_fn = sum(fn["country"].values()) > 0.05
+
+            if ln and ln.get("rank"):
+                ranks = [r for r in ln["rank"].values() if r is not None]
+                if ranks and min(ranks) <= 4000:
+                    is_ln = True
+            elif ln and ln.get("country"):
+                is_ln = sum(ln["country"].values()) > 0.05
+
+            return is_fn, is_ln
+
+        valid_words: list[str] = []
         has_first_name = False
 
         for idx, word in enumerate(words):
@@ -265,9 +371,7 @@ class ForensicNameExtractor:
                 continue
 
             try:
-                res = nd.search(word)
-                is_first = bool(res and res.get("first_name"))
-                is_last = bool(res and res.get("last_name"))
+                is_first, is_last = _check_token(word)
             except Exception as e:
                 logger.debug("Error querying name dataset for word '%s': %s", word, e)
                 is_first, is_last = False, False

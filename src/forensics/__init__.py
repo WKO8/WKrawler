@@ -1,6 +1,6 @@
 """Forensic & Chain of Custody Subsystem for WKrawler (ISO/IEC 27037:2012 / CPP Arts. 158-A a 158-F).
 
-Decomposed into single-responsibility services:
+Provides specialized forensic services:
 - integrity: Streaming SHA-256/SHA-512 calculation and incremental case tracking
 - signing: Asymmetric Ed25519 cryptographic signing and verification
 - timestamp: RFC 3161 ASN.1 DER Trusted Timestamp Authority (TSA) requests and verification

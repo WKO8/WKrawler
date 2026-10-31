@@ -1,8 +1,7 @@
-"""Comprehensive Forensic Entity Extractor for Open Source & Darknet Intelligence (OSINT/DFIR).
+"""Comprehensive forensic entity extractor for open-source and darknet intelligence (OSINT/DFIR).
 
 Extracts and validates emails, phones, civil IDs, cryptocurrency addresses,
 PGP keys, Onion v3 addresses, SSH keys, password hashes, and social usernames.
-Adheres to Single Responsibility Principle (SRP).
 """
 
 from __future__ import annotations
@@ -30,7 +29,9 @@ class ForensicEntityExtractor(IEntityExtractor):
     """Orchestrates pattern extraction and mathematical validation for OSINT/DFIR entities."""
 
     EMAIL_REGEX = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
-    PHONE_REGEX = re.compile(r"\+?\d{1,3}[-.\s]?\(?\d{2,3}\)?[-.\s]?\d{4,5}[-.\s]?\d{4}")
+    PHONE_REGEX = re.compile(
+        r"\+\d{1,3}[-.\s]?(?:\(\d{1,4}\)|\d{1,4})[-.\s]?\d{2,5}[-.\s]?\d{2,5}(?:[-.\s]?\d{2,4})*(?=\b)"
+    )
     CNPJ_REGEX = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
     CPF_REGEX = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
 
@@ -46,8 +47,9 @@ class ForensicEntityExtractor(IEntityExtractor):
 
     USERNAME_REGEX = re.compile(r"(?<=[\s/])@[a-zA-Z0-9._-]+\b|(?<=^)@[a-zA-Z0-9._-]+\b")
 
-    # Cryptocurrency Wallets Regexes (CyberOne DFIR Standards)
-    BTC_REGEX = re.compile(r"\b(?:bc1|[13])[a-zA-HJ-NP-Z0-9]{25,39}\b")
+    BTC_REGEX = re.compile(
+        r"\b(?:bc1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{38,58}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\b"
+    )
     ETH_REGEX = re.compile(r"\b0x[a-fA-F0-9]{40}\b")
     SOL_REGEX = re.compile(r"\b[1-9A-HJ-NP-Za-km-z]{32,44}\b")
     DOGE_REGEX = re.compile(r"\bD[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}\b")
@@ -171,14 +173,33 @@ class ForensicEntityExtractor(IEntityExtractor):
         "default",
     }
 
-    STREET_ADDRESS_REGEX = re.compile(
-        r"\b(?:Rua|Av\.|Avenida|Al\.|Alameda|Rod\.|Rodovia|St\.|Setor|Praça|Travessa|"
-        r"Street|Avenue|Ave\.|Boulevard|Blvd|Road|Rd\.|Drive|Dr\.|Lane|Ln\.|Way|Court|"
-        r"Ct\.|Calle|Camino|Paseo|Rue|Route|Via|Viale|Piazza|Straße)\s+"
-        r"[A-ZÀ-Úa-zà-ú0-9 \t\.,\-]{3,60}?,\s*\d{1,5}(?:\s*-[ \t]*[A-ZÀ-Úa-zà-ú0-9 \t]{2,30})?"
+    _STREET_TYPES_POST = (
+        r"(?:Street|St\.?|Avenue|Ave\.?|Boulevard|Blvd\.?|Road|Rd\.?|Drive|Dr\.?|"
+        r"Lane|Ln\.?|Way|Court|Ct\.?|Place|Pl\.?|Square|Sq\.?|Terrace|Ter\.?|"
+        r"Highway|Hwy\.?|Alley|Parkway|Pkwy\.?|Circle|Cir\.?)"
     )
+    _STREET_TYPES_PRE = (
+        r"(?:Rua|Av\.|Avenida|Al\.|Alameda|Rod\.|Rodovia|Praça|Travessa|"
+        r"Calle|Camino|Paseo|Carrera|Rue|Route|Via|Viale|Corso|Piazza|"
+        r"Straße|Strasse|Gasse|Platz|Weg|ул\.|улица|проспект|пр-т|пер\.|переулок)"
+    )
+    _P1 = r"\b\d{1,5}[A-Za-z]?\s+[A-Za-zÀ-žА-Яа-яЁё0-9\s\.\-]{2,40}\s+" + _STREET_TYPES_POST + r"\b"
+    _P2 = (
+        r"\b"
+        + _STREET_TYPES_PRE
+        + r"\s+[A-Za-zÀ-žА-Яа-яЁё0-9\s\.\-]{2,40}?(?:,\s*\d{1,5}[A-Za-z]?|\s+\d{1,5}[A-Za-z]?)\b"
+    )
+    _P3 = r"\b[A-Za-zÀ-ž0-9\-]+(?:straße|strasse|gasse|platz|allee|weg)\s*(?:,\s*|\s+)\d{1,5}[A-Za-z]?\b"
+
+    STREET_ADDRESS_REGEX = re.compile(rf"(?:{_P1}|{_P2}|{_P3})", re.IGNORECASE)
+
     POSTAL_CODE_REGEX = re.compile(
-        r"\b(?:CEP\s*:?\s*)?\d{5}-\d{3}\b|\bZIP\s*:?\s*\d{5}(?:-\d{4})?\b|\b[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}\b"
+        r"\b(?:CEP\s*:?\s*)?\d{5}-\d{3}\b|"
+        r"(?<!\)\s)(?<!\)\b)\b\d{5}-\d{4}\b|"
+        r"(?:ZIP|Postal(?:\s+Code)?|Postcode)\s*[:#]?\s*\b\d{5}\b|"
+        r"\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b|"
+        r"\b[A-CEGHJ-NPR-TV-Z]\d[A-CEGHJ-NPR-TV-Z]\s+\d[A-CEGHJ-NPR-TV-Z]\d\b",
+        re.IGNORECASE,
     )
 
     def __init__(
@@ -192,7 +213,7 @@ class ForensicEntityExtractor(IEntityExtractor):
         snils_validator: IDocumentValidator | None = None,
         inn_validator: IDocumentValidator | None = None,
     ) -> None:
-        """Inject document validators via constructor (DIP), providing standard defaults."""
+        """Initialize document validators with optional overrides or standard defaults."""
         self.cpf_validator = cpf_validator or CPFValidator()
         self.cnpj_validator = cnpj_validator or CNPJValidator()
         self.ssn_validator = ssn_validator or SSNValidator()

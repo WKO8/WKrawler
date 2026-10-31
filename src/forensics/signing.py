@@ -1,7 +1,6 @@
-"""Asymmetric Digital Signing Service using Ed25519 (Edwards-curve Digital Signature Algorithm).
+"""Asymmetric digital signing service using Ed25519.
 
 Complies with RFC 8032 and ISO/IEC 27037:2012 for digital evidence authentication.
-Adheres to Single Responsibility Principle (SRP).
 """
 
 from __future__ import annotations

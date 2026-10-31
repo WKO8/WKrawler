@@ -1,7 +1,6 @@
-"""Hierarchical Domain Exceptions for WKrawler.
+"""Domain exceptions for WKrawler.
 
-Follows modern Python 3.10+ best practices and DFIR ISO/IEC 27037 standards.
-Provides specific, typed exception classes for forensic custody, crawl engines,
+Provides typed exception classes for forensic custody, crawl engines,
 entity extraction, report generation, and configuration.
 """
 
@@ -19,9 +18,7 @@ class WKrawlerException(Exception):
         return self.message or self.__class__.__name__
 
 
-# =====================================================================
-# Forensic & Chain of Custody Exceptions (ISO/IEC 27037 / CPP Art 158)
-# =====================================================================
+# --- Forensic & Chain of Custody (ISO/IEC 27037) ---
 
 
 class ForensicException(WKrawlerException):
@@ -110,9 +107,7 @@ class TorPreflightError(ProvenanceError):
     """Raised when Tor network pre-flight anonymity check fails or leaks clearnet IP."""
 
 
-# =====================================================================
-# Crawl Engine Exceptions
-# =====================================================================
+# --- Crawl Engine Exceptions ---
 
 
 class EngineException(WKrawlerException):
@@ -142,9 +137,7 @@ class EngineBlockedError(EngineCaptureError):
     """Raised when anti-bot (Cloudflare, captcha) or target blocks the crawl engine."""
 
 
-# =====================================================================
-# Extraction & Parsing Exceptions
-# =====================================================================
+# --- Extraction & Parsing Exceptions ---
 
 
 class ExtractionException(WKrawlerException):
@@ -156,12 +149,10 @@ class DocumentValidationError(ExtractionException):
 
 
 class EntityExtractionError(ExtractionException):
-    """Raised when forensic entity extraction fails catastrophically."""
+    """Raised when forensic entity extraction fails."""
 
 
-# =====================================================================
-# Exporter Exceptions
-# =====================================================================
+# --- Exporter Exceptions ---
 
 
 class ExporterException(WKrawlerException):
@@ -176,9 +167,7 @@ class ExcelCellOverflowError(ReportExportError):
     """Raised when a cell exceeds Excel's 32,767 character ceiling without chunking."""
 
 
-# =====================================================================
-# Configuration Exceptions
-# =====================================================================
+# --- Configuration Exceptions ---
 
 
 class ConfigurationException(WKrawlerException):

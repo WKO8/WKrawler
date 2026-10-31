@@ -1,6 +1,6 @@
 """Directed Evidence Graph and Inverted Index for Forensic OSINT Crawling.
 
-Adheres to Single Responsibility Principle (SRP) by delegating technical report
+Manages crawling graph topology and inverted search index, delegating technical report
 generation to specialized exporters implementing IReportExporter.
 """
 

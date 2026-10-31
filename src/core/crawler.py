@@ -1,11 +1,7 @@
-"""Asynchronous Digital Forensic and OSINT Crawler (ISO/IEC 27037:2012).
+"""Asynchronous digital forensic and OSINT crawler pipeline (ISO/IEC 27037:2012).
 
-Orchestrates multi-stage decoupled concurrency pipeline:
-- Stage 1: Network & Browser Acquisition (ICrawlEngine)
-- Stage 1B: Visual Screenshot Fixation Pool (Playwright Chromium)
-- Stage 2: Parallel HTML Parsing & Entity Extraction (Selectolax + Validators)
-- Stage 3: Concurrent File Download & EXIF Metadata (ExifTool)
-- Stage 4: Real-time Streaming Cryptographic Integrity (SHA-256 / SHA-512)
+Coordinates acquisition, visual screenshot capture, parsing and entity extraction,
+file attachment downloads, and streaming cryptographic hashing.
 """
 
 from __future__ import annotations
@@ -45,7 +41,7 @@ async def _async_exists(path: str | None) -> bool:
 
 
 class AsyncCrawler:
-    """Crawler assíncrono pericial especializado em investigações DFIR e Dark Net (Tor .onion)."""
+    """Asynchronous forensic crawler for DFIR and Tor onion investigations."""
 
     def __init__(
         self,
@@ -112,11 +108,11 @@ class AsyncCrawler:
         self.case_paths = ProvenanceCollector.create_case_structure("reports", self.root_domain)
         self.cookie_jar_path = os.path.join(self.case_paths["cookies"], "cookies.txt")
 
-        # Dependency Injection / Fallback
+        # Component initialization and fallbacks
         self.integrity_tracker = integrity_tracker or CaseIntegrityTracker(self.case_paths["evidence"])
         self.graph_manager = graph_manager or CrawlerGraph()
 
-        # Engine Instantiation via EngineFactory (OCP)
+        # Engine instantiation via EngineFactory
         self.engine_client: ICrawlEngine = engine_instance or EngineFactory.create_engine(
             engine_type=self.engine,
             proxy=self.proxy,
@@ -151,7 +147,7 @@ class AsyncCrawler:
         self._lock = asyncio.Lock()
 
     def _check_pipeline_completion(self) -> None:
-        """Verifica se todo o trabalho de coleta e parsing foi finalizado."""
+        """Check if all crawling and parsing tasks have completed."""
         if (
             self.crawl_queue.empty()
             and self.active_fetches == 0
@@ -161,7 +157,7 @@ class AsyncCrawler:
             self.crawl_done_event.set()
 
     async def _fetch_worker(self) -> None:
-        """Worker do Estágio 1: Coleta e Aquisição de Rede."""
+        """Stage 1 worker: Network acquisition and web page retrieval."""
         user_agent = SecurityUtils.get_user_agent_for_profile(self.profile)
         while not self.crawl_done_event.is_set():
             try:
@@ -238,7 +234,7 @@ class AsyncCrawler:
                     )
                     print(f"[!] Aviso/Erro ao capturar {url}: {err_msg}")
 
-                # Envia arquivos gerados para a fila de hashing contínuo (Estágio 4)
+                # Dispatch generated files to streaming hashing queue (Stage 4)
                 if await _async_exists(body_path):
                     await self.hashing_queue.put(body_path)
                 if await _async_exists(trace_path):
@@ -250,7 +246,7 @@ class AsyncCrawler:
                 ):
                     await self.hashing_queue.put(screenshot_path)
 
-                # Despacha HTML para processamento
+                # Dispatch HTML payload for processing
                 await self.html_queue.put(
                     (url, parent, depth, req_id, body_path, trace_path, screenshot_path)
                 )
@@ -265,7 +261,7 @@ class AsyncCrawler:
                 self.crawl_queue.task_done()
 
     async def _parser_worker(self) -> None:
-        """Worker do Estágio 2: Extração de Artefatos Forenses e Descoberta de Links."""
+        """Stage 2 worker: Forensic entity extraction and link discovery."""
         while not (self.crawl_done_event.is_set() and self.html_queue.empty()):
             try:
                 item = await asyncio.wait_for(self.html_queue.get(), timeout=1.0)
@@ -384,7 +380,7 @@ class AsyncCrawler:
                 self.html_queue.task_done()
 
     async def _attachment_worker(self) -> None:
-        """Worker do Estágio 3: Download Concorrente e Análise Forense de Anexos (ExifTool)."""
+        """Stage 3 worker: Concurrent attachment download and metadata extraction (ExifTool)."""
         user_agent = SecurityUtils.get_user_agent_for_profile(self.profile)
         while True:
             try:
@@ -431,7 +427,7 @@ class AsyncCrawler:
                 self.attachment_queue.task_done()
 
     async def _screenshot_worker(self, worker_id: int) -> None:
-        """Worker do Estágio 1B: Fixação Visual Concorrente com Browser Pool Isolado."""
+        """Stage 1B worker: Visual screenshot capture using isolated browser instances."""
         from playwright.async_api import async_playwright
 
         recycle_interval = 25
@@ -563,7 +559,7 @@ class AsyncCrawler:
                 print(f"[!] [Screenshot Worker {worker_id + 1}] Erro na instância do navegador: {e}")
 
     async def _hasher_worker(self) -> None:
-        """Worker do Estágio 4: Integridade Criptográfica em Streaming."""
+        """Stage 4 worker: Streaming cryptographic integrity hashing."""
         while True:
             try:
                 file_path = await asyncio.wait_for(self.hashing_queue.get(), timeout=1.0)
@@ -583,7 +579,7 @@ class AsyncCrawler:
                 self.hashing_queue.task_done()
 
     async def run(self) -> None:
-        """Executa a coleta pericial completa em pipeline concorrente."""
+        """Execute the full forensic crawl pipeline concurrently."""
         use_tor_proxy = self.proxy
         print("\n[*] Executando Teste Pre-Flight de Saída de Rede e Anonimato...")
         preflight_info = await ForensicUtils.check_tor_egress_ip(use_tor_proxy)

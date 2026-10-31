@@ -1,10 +1,9 @@
-"""Network and Browser Crawl Engines for WKrawler (DFIR & OSINT).
+"""Network and browser crawl engines for WKrawler (DFIR & OSINT).
 
-Adheres to Open/Closed Principle (OCP) and Liskov Substitution Principle (LSP).
 Provides:
-- NativeCurlEngine: High-speed, forensically verifiable raw HTTP/S client via curl
+- NativeCurlEngine: Raw HTTP/S client via curl
 - PlaywrightEngine: Headless browser engine for JavaScript SPAs with W3C HAR recording
-- EngineFactory: Centralized factory for dynamic engine instantiation
+- EngineFactory: Centralized factory for crawl engine instantiation
 """
 
 from __future__ import annotations

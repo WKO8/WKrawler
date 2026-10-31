@@ -1,6 +1,6 @@
 """Forensic interfaces for integrity hashing, digital signing, TSA timestamping, and case auditing.
 
-Adheres to Interface Segregation Principle (ISP) and ISO/IEC 27037:2012.
+Complies with ISO/IEC 27037:2012 evidence integrity standards.
 """
 
 from __future__ import annotations

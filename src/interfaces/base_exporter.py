@@ -9,8 +9,7 @@ from typing import Any
 class IReportExporter(ABC):
     """Abstract interface for exporting forensic crawl evidence graphs into deliverables.
 
-    Adheres to Single Responsibility Principle (SRP) and Open/Closed Principle (OCP).
-    Allows adding new report formats (e.g. JSON, PDF, CSV, Excel, TXT) without modifying
+    Allows adding new report formats (e.g., JSON, PDF, CSV, Excel, TXT) without modifying
     the crawler graph or core traversal logic.
     """
 

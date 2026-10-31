@@ -1,7 +1,6 @@
-"""Report Exporters for WKrawler Forensic Evidence Graph.
+"""Report exporters for WKrawler forensic evidence graph.
 
-Follows Single Responsibility Principle (SRP) and Open/Closed Principle (OCP).
-Supports multi-sheet Excel workbooks with cell overflow chunking and clean TXT technical reports.
+Supports multi-sheet Excel workbooks with cell overflow chunking and plain-text technical reports.
 """
 
 from __future__ import annotations

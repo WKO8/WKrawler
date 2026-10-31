@@ -1,7 +1,7 @@
-"""Abstract Interfaces and Contracts for WKrawler.
+"""Abstract interfaces and contracts for WKrawler.
 
-Follows the Interface Segregation Principle (ISP) and Dependency Inversion Principle (DIP).
-High-level modules depend on these contracts rather than concrete implementations.
+Defines protocols and abstract base classes for crawl engines, report exporters,
+entity extractors, document validators, and forensic integrity services.
 """
 
 from __future__ import annotations

@@ -1,7 +1,6 @@
 """Factory for instantiating crawl engines conforming to ICrawlEngine.
 
-Follows Open/Closed Principle (OCP) and Factory Pattern (GoF).
-New engines (e.g. Httpx, Chromium-CDP, TorBrowser) can be registered at runtime
+Allows registering and creating crawl engine implementations at runtime
 without modifying the core crawler orchestration loop.
 """
 

@@ -1,7 +1,6 @@
 """Core HTML & DOM Parser for Forensic Web Crawling.
 
 Coordinates Selectolax DOM traversal, forensic entity extraction, and NLP name resolution.
-Adheres to Single Responsibility Principle (SRP) and Open/Closed Principle (OCP).
 """
 
 from __future__ import annotations
@@ -237,6 +236,9 @@ class HTMLParser:
                 ".username",
                 ".author-name",
                 ".user-name",
+                ".post-author",
+                ".poster-name",
+                ".author-info",
                 "[data-username]",
             ]
             for selector in username_selectors:
@@ -278,10 +280,20 @@ class HTMLParser:
             entities = cls._entity_extractor.extract_entities(text)
 
             # Usernames combining DOM, text, and URL paths
-            usernames = set(cls.USERNAME_REGEX.findall(text))
+            raw_text_usernames = set(cls.USERNAME_REGEX.findall(text))
+            usernames = {
+                u
+                for u in raw_text_usernames
+                if u.lstrip("@").lower() not in cls.RESERVED_USERNAMES
+                and u.lstrip("@").lower() not in cls.SOCIAL_RESERVED
+            }
             for u in dom_usernames:
                 u_clean = u.strip()
-                if u_clean.lower() not in cls.RESERVED_USERNAMES:
+                if (
+                    re.match(r"^@?[a-zA-Z0-9._-]+$", u_clean)
+                    and u_clean.lstrip("@").lower() not in cls.RESERVED_USERNAMES
+                    and u_clean.lstrip("@").lower() not in cls.SOCIAL_RESERVED
+                ):
                     usernames.add(u_clean)
 
             all_urls_to_check = {url} | related_links
