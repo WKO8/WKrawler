@@ -7,3 +7,5 @@ playwright
 python-dotenv
 names-dataset
 cryptography>=42.0.0
+pytest
+psutil

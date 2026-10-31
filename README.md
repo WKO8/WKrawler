@@ -78,6 +78,11 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
 
 ### Instalação Direta
 ```bash
+# 1. Criar e ativar o ambiente virtual (recomendado)
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Instalar as dependências do projeto
 pip install -r requirements.txt
 ```
 
@@ -150,4 +155,73 @@ Cada investigação gera um diretório autônomo em `reports/<dominio_timestamp>
 - `cookies/`:
   - `cookies.txt`: Cookie jar no formato oficial Netscape HTTP Cookie File.
 
+---
+
+## ⚙️ Configuração de Ambiente (.env.example)
+
+A configuração de variáveis de ambiente via arquivo `.env` é **totalmente opcional**, uma vez que todos os parâmetros periciais do WKrawler podem ser informados diretamente via argumentos de linha de comando (CLI) ou possuem valores forenses seguros predefinidos.
+
+Caso deseje pré-definir termos de busca e palavras-chave adicionais para contagem e rastreamento pericial permanente:
+
+1. Copie o arquivo modelo:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Ajuste as variáveis desejadas no `.env`:
+   ```env
+   # Termos de busca e palavras-chave adicionais separados por vírgula para contagem e análise forense
+   TERMOS_BUSCA="investigacao,fraude,contato,documento"
+   ```
+
+---
+
+## 🧪 Homologação e Execução dos Testes
+
+O WKrawler possui uma suíte rigorosa de testes automatizados voltada à validação de conformidade com as diretrizes técnicas da norma **ISO/IEC 27037:2012**, integridade da cadeia de custódia e proteção contra adulterações (*anti-tampering*).
+
+### 1. Preparação do Ambiente Virtual & Dependências
+Para homologar a ferramenta ou executar os testes em ambiente isolado:
+
+```bash
+# 1. Criação do ambiente virtual
+python3 -m venv .venv
+
+# 2. Ativação do ambiente
+source .venv/bin/activate  # Linux / macOS
+# ou: .venv\Scripts\activate  # Windows
+
+# 3. Instalação das dependências
+pip install -r requirements.txt
+```
+
+### 2. Validação Pericial e Integridade com Pytest
+Execute a suíte completa de testes automatizados para verificar se todos os módulos criptográficos, coletores de rede e parsers estão em conformidade:
+
+```bash
+# Executar toda a suíte de testes
+pytest
+
+# Executar com saída detalhada
+pytest -v
+```
+
+> **Garantias Validadas pela Suíte de Testes**:
+> - **Anti-Tampering & Quebra de Custódia (`tests/test_tampering.py`)**: Valida se modificações arbitrárias em arquivos de evidência (`body.html`, `trace.txt`, imagens), divergências no manifesto `integrity.sha256` ou corrupção de assinaturas Ed25519 disparam alertas imediatos de quebra de custódia.
+> - **Extração Multilíngue & Artefatos Dark Net (`tests/test_blind_multilingual.py`)**: Valida a extração e conferência documental de dados civis internacionais (CPF, SSN, DNI/NIE, Codice Fiscale, NINO, SNILS/INN) e artefatos de redes Tor (Onion v3, PGP, carteiras de criptoativos).
+> - **Pipeline Pericial Concorrente (`tests/test_pipeline.py`)**: Valida a arquitetura multithread em 4 estágios, integridade assíncrona SHA-256 / SHA-512 e integridade da geração do relatório pericial em planilha Excel (.xlsx).
+
+### 3. Verificação Independente da Cadeia de Custódia (`verify_case.py`)
+Qualquer caso pericial gerado pelo WKrawler pode ser auditado e homologado de forma autônoma e independente por peritos, assistentes técnicos ou autoridades judiciais:
+
+```bash
+# Validação pericial em 3 etapas (hashes físicos SHA-256, assinatura Ed25519 e carimbo TSA):
+python verify_case.py <caminho_do_relatorio>
+
+# Exemplo:
+python verify_case.py reports/exemplo_com_2026-08-13_12-00-00
+
+# Validação com confronto de chave pública confiável do perito (PEM):
+python verify_case.py reports/exemplo_com_2026-08-13_12-00-00 --trusted-pubkey /caminho/minha_chave_publica.pem
+```
 
