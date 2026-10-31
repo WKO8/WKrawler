@@ -6,7 +6,6 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
 
 ## ⚖️ Nota de Enquadramento Pericial e Validade Jurídica
 
-> **Importante**:
 > 
 > O **WKrawler** foi desenvolvido como um **instrumento técnico auxiliar** para a coleta automatizada e preservação de evidências digitais. Conforme estabelecido pelas boas práticas periciais e pelo direito processual (CPP Art. 158-A a 158-F - Cadeia de Custódia):
 > 
