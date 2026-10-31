@@ -23,8 +23,10 @@ class LabCorpusHTTPHandler(http.server.SimpleHTTPRequestHandler):
         if self.path == "/api/dynamic-data":
             data = {
                 "email": "spa.analyst@cyberonelab.org",
-                "doge_wallet": "D6g1Gq8p9A7s5D3f2G1h0J9k8L7z6X5c4V",
+                "email_secondary": "suporte.tecnico@cyberonelab.org",
+                "doge_wallet": "D6g1Gq8p9A7s5D3f2G1h9J9k8L7z6X5c4V",
                 "xrp_wallet": "rEb8TK3gBgk5auZyybMfgdH2rN2HSZyUys",
+                "username": "@spa_dynamic_bot",
                 "next_link": "/static_subpage.html",
             }
             content = json.dumps(data, indent=2).encode("utf-8")

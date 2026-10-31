@@ -1,3 +1,7 @@
+"""Integration test suite for WKrawler concurrency pipeline and forensic reporting."""
+
+from __future__ import annotations
+
 import asyncio
 import http.server
 import os
@@ -24,13 +28,13 @@ async def _async_exists(path: str) -> bool:
 
 
 def test_national_and_international_ids():
-    """Testa a validação matemática e detecção de documentos de identificação civil."""
-    # CPF (Brasil)
+    """Test mathematical validation and pattern detection of civil identification documents."""
+    # CPF (Brazil)
     assert HTMLParser.is_valid_cpf("529.982.247-25") is True
     assert HTMLParser.is_valid_cpf("111.111.111-11") is False
     assert HTMLParser.is_valid_cpf("123.456.789-00") is False
 
-    # SSN (EUA)
+    # SSN (USA)
     assert HTMLParser.SSN_REGEX.match("123-45-6789") is not None
     assert HTMLParser.SSN_REGEX.match("000-12-3456") is None
     assert HTMLParser.SSN_REGEX.match("666-12-3456") is None
@@ -38,33 +42,33 @@ def test_national_and_international_ids():
     assert HTMLParser.SSN_REGEX.match("123-00-6789") is None
     assert HTMLParser.SSN_REGEX.match("123-45-0000") is None
 
-    # DNI / NIE (Espanha)
+    # DNI / NIE (Spain)
     assert HTMLParser.is_valid_dni_nie("12345678Z") is True
     assert HTMLParser.is_valid_dni_nie("12345678A") is False
     assert HTMLParser.is_valid_dni_nie("X0000000T") is True
 
-    # Codice Fiscale (Itália)
+    # Codice Fiscale (Italy)
     assert HTMLParser.CODICE_FISCALE_REGEX.match("RSSMRA85M01H501Z") is not None
 
-    # NINO (Reino Unido)
+    # NINO (United Kingdom)
     assert HTMLParser.NINO_REGEX.match("JH 12 34 56 A") is not None
     assert HTMLParser.NINO_REGEX.match("GB 12 34 56 A") is None
 
-    # SNILS (Rússia)
+    # SNILS (Russia)
     assert HTMLParser.is_valid_snils("112-233-445 95") is True
     assert HTMLParser.is_valid_snils("112-233-445 00") is False
 
-    # INN (Rússia)
+    # INN (Russia)
     assert HTMLParser.is_valid_inn("7707083893") is True
     assert HTMLParser.is_valid_inn("1234567890") is False
 
 
 def test_excel_cell_overflow_protection(tmp_path):
-    """Testa a exportação para Excel com campos gigantescos e caracteres de controle, sem perda de dados."""
+    """Test Excel export with oversized fields and control character handling without data loss."""
     test_file = str(tmp_path / "test_report.xlsx")
     cg = CrawlerGraph()
 
-    # Cria PageData com dados que excedem 32.767 caracteres
+    # Generate PageData with metadata exceeding Excel's 32,767 character cell limit
     large_metadata = {"BigField": "A" * 60000}
     p = PageData(
         url="http://test.local/forum/thread_1",
@@ -87,7 +91,7 @@ def test_excel_cell_overflow_protection(tmp_path):
         ],
     )
 
-    # Simula 1500 URLs repetidas para o mesmo artefato (> 45.000 caracteres)
+    # Simulate 1,500 repeated occurrences for the same entity (> 45,000 characters)
     for i in range(1500):
         cg.inverted_index["common_artifact"].append(f"http://test.local/page_{i:04d}")
 
@@ -99,18 +103,18 @@ def test_excel_cell_overflow_protection(tmp_path):
     expected_sheets = ["Geral", "Repetições", "Rastreabilidade", "Anexos & EXIF", "Artefatos & Dark Net"]
     assert wb.sheetnames == expected_sheets
 
-    # Valida que nenhuma célula em nenhuma aba excede o limite do Excel
+    # Verify no cell exceeds Excel limit
     for s_name in wb.sheetnames:
         sheet = wb[s_name]
         for row in sheet.iter_rows(values_only=True):
             for cell in row:
                 if isinstance(cell, str):
-                    assert len(cell) <= 32767, f"Célula em {s_name} excedeu 32.767 caracteres!"
+                    assert len(cell) <= 32767, f"Cell in {s_name} exceeded 32,767 characters!"
 
-    # Valida que o particionamento em linhas ocorreu
+    # Verify row chunking occurred
     sheet_rep = wb["Repetições"]
     rep_rows = list(sheet_rep.iter_rows(values_only=True))
-    assert len(rep_rows) > 2  # Cabeçalho + pelo menos 2 partes
+    assert len(rep_rows) > 2  # Header + at least 2 parts
     part_labels = [r[0] for r in rep_rows[1:]]
     assert any("Parte 1" in str(lbl) for lbl in part_labels)
     assert any("Parte 2" in str(lbl) for lbl in part_labels)
@@ -118,7 +122,7 @@ def test_excel_cell_overflow_protection(tmp_path):
 
 class MockServerHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/" or self.path == "/index.html":
+        if self.path in ("/", "/index.html"):
             content = """
             <!DOCTYPE html>
             <html>
@@ -164,7 +168,6 @@ class MockServerHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(content)
         elif self.path in ("/sample_image.png", "/sample_doc.pdf"):
-            # Mock de anexo binário
             content = b"\x89PNG\r\n\x1a\n" + b"\x00" * 128
             self.send_response(200)
             self.send_header("Content-Type", "image/png")
@@ -175,21 +178,16 @@ class MockServerHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(404, "Not Found")
 
     def log_message(self, format, *args):
-        # Suprime logs no stdout durante o teste
+        # Suppress server stdout during test execution
         pass
 
 
-async def test_full_crawler_pipeline_and_audit():
+async def _async_test_full_crawler_pipeline_and_audit():
+    """Test full asynchronous crawling pipeline and forensic audit verification.
+
+    Covers native curl acquisition, parallel entity extraction, attachment download,
+    streaming hashing (ISO/IEC 27037:2012), report exports, and cryptographic verification.
     """
-    Testa a execução completa do pipeline multithread:
-    - Coleta via cURL nativo
-    - Extração paralela de artefatos (incluindo IDs internacionais)
-    - Download paralelo e EXIF de anexos
-    - Hashing contínuo (ISO/IEC 27037:2012)
-    - Exportação TXT e Excel
-    - Auditoria formal com verify_case.py
-    """
-    # Inicia servidor HTTP local em porta efêmera
     server = socketserver.TCPServer(("127.0.0.1", 0), MockServerHandler)
     port = server.server_address[1]
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -211,7 +209,7 @@ async def test_full_crawler_pipeline_and_audit():
         investigator_name="Perito Teste",
         badge_id="12345",
         agency="Polícia Científica",
-        tsa_url=None,  # Sem TSA remota no teste de unidade
+        tsa_url=None,
     )
 
     case_root = crawler.case_paths["root"]
@@ -219,14 +217,14 @@ async def test_full_crawler_pipeline_and_audit():
     try:
         await crawler.run()
 
-        # Exportação dos relatórios
+        # Export technical reports
         txt_results_file = os.path.join(case_root, "extracted_entities.txt")
         crawler.graph_manager.export_to_txt(txt_results_file)
 
         excel_results_file = os.path.join(case_root, "investigation_report.xlsx")
         crawler.graph_manager.export_to_excel(excel_results_file)
 
-        # 1. Verifica integridade dos arquivos gerados
+        # 1. Verify integrity of generated artifacts
         assert await _async_exists(txt_results_file)
         assert await _async_exists(excel_results_file)
 
@@ -239,14 +237,14 @@ async def test_full_crawler_pipeline_and_audit():
         assert await _async_exists(manifest_512)
         assert await _async_exists(sig_path)
         assert await _async_exists(os.path.join(evidence_dir, "req_0001_screenshot.png")), (
-            "Screenshot não foi gerado pelo Browser Pool!"
+            "Screenshot was not generated by browser pool!"
         )
 
-        # 2. Executa a auditoria independente pericial em 3 etapas (verify_case.py)
+        # 2. Run 3-step forensic chain of custody audit
         is_valid = ForensicUtils.verify_integrity_seal(manifest_path=manifest_256, sig_path=sig_path)
-        assert is_valid is True, "Auditoria forense de integridade (ISO/IEC 27037) falhou!"
+        assert is_valid is True, "Forensic integrity audit (ISO/IEC 27037) failed!"
 
-        # 3. Verifica se os documentos de identificação foram extraídos
+        # 3. Verify extracted identity documents
         txt_content = await asyncio.to_thread(_read_file, txt_results_file)
 
         assert "529.982.247-25" in txt_content  # CPF
@@ -257,7 +255,7 @@ async def test_full_crawler_pipeline_and_audit():
         assert "112-233-445 95" in txt_content  # SNILS
         assert "7707083893" in txt_content  # INN
 
-        # 4. Verifica planilha Excel gerada
+        # 4. Verify generated Excel workbook
         wb = openpyxl.load_workbook(excel_results_file)
         assert len(wb.sheetnames) == 5
         sheet_art = wb["Artefatos & Dark Net"]
@@ -267,28 +265,33 @@ async def test_full_crawler_pipeline_and_audit():
     finally:
         server.shutdown()
         server.server_close()
-        # Limpa caso de teste gerado
+        # Clean up generated test case directory
         if await _async_exists(case_root):
             await asyncio.to_thread(shutil.rmtree, case_root, ignore_errors=True)
+
+
+def test_full_crawler_pipeline_and_audit():
+    """Synchronous test entrypoint for pytest."""
+    asyncio.run(_async_test_full_crawler_pipeline_and_audit())
 
 
 if __name__ == "__main__":
     import tempfile
     from pathlib import Path
 
-    print(">>> Executando Teste 1: Validação de IDs Nacionais e Internacionais...")
+    print(">>> Executing Test 1: National and International IDs...")
     test_national_and_international_ids()
-    print("[+] Teste 1 Concluído com Sucesso!")
+    print("[+] Test 1 Passed!")
 
-    print(">>> Executando Teste 2: Prevenção de Estouro de Células Excel (> 32k caracteres)...")
+    print(">>> Executing Test 2: Excel Cell Overflow Protection (>32k chars)...")
     with tempfile.TemporaryDirectory() as tmp_dir:
         test_excel_cell_overflow_protection(Path(tmp_dir))
-    print("[+] Teste 2 Concluído com Sucesso!")
+    print("[+] Test 2 Passed!")
 
-    print(">>> Executando Teste 3: Pipeline Multithread Completo & Auditoria ISO/IEC 27037...")
+    print(">>> Executing Test 3: Full Concurrent Pipeline & ISO/IEC 27037 Audit...")
     asyncio.run(test_full_crawler_pipeline_and_audit())
-    print("[+] Teste 3 Concluído com Sucesso!")
+    print("[+] Test 3 Passed!")
 
     print("\n" + "=" * 70)
-    print("TODOS OS TESTES FORAM EXECUTADOS E APROVADOS COM 100% DE SUCESSO!")
+    print("ALL TESTS COMPLETED SUCCESSFULLY!")
     print("=" * 70)

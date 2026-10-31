@@ -74,6 +74,9 @@ class CaseEvaluator:
             "usernames": set(),
             "onion_addresses": set(),
             "pgp_keys": set(),
+            "password_hashes": set(),
+            "names": set(),
+            "addresses": set(),
         }
 
         # Extração via Planilha Excel (investigation_report.xlsx)
@@ -107,6 +110,9 @@ class CaseEvaluator:
                     "Carteira Litecoin (LTC)": "ltc_wallets",
                     "Endereço Onion v3": "onion_addresses",
                     "Chave Pública PGP/GPG": "pgp_keys",
+                    "Hash de Senha": "password_hashes",
+                    "Nome Identificado": "names",
+                    "Endereço Físico / CEP": "addresses",
                 }
                 for row in sheet_art.iter_rows(min_row=2, values_only=True):
                     if len(row) >= 3:
@@ -138,6 +144,21 @@ class CaseEvaluator:
                     raw = line.split("usernames:", 1)[1].strip()
                     for u in re.findall(r"['\"](@?[a-zA-Z0-9._-]+)['\"]", raw):
                         captured_entities_by_type["usernames"].add(u)
+                elif line.startswith("- names:"):
+                    raw = line.split("names:", 1)[1].strip()
+                    for n in re.findall(r"['\"]([a-zA-ZÀ-ÿ\s]+)['\"]", raw):
+                        if n.strip():
+                            captured_entities_by_type["names"].add(n.strip())
+                elif line.startswith("- addresses:"):
+                    raw = line.split("addresses:", 1)[1].strip()
+                    for a in re.findall(r"['\"]([^'\"]+)['\"]", raw):
+                        if a.strip():
+                            captured_entities_by_type["addresses"].add(a.strip())
+                elif line.startswith("- password_hashes:"):
+                    raw = line.split("password_hashes:", 1)[1].strip()
+                    for h in re.findall(r"['\"](\$[a-zA-Z0-9\$\./=]+)['\"]", raw):
+                        if h.strip():
+                            captured_entities_by_type["password_hashes"].add(h.strip())
 
         # 2. Coleta de Anexos Baixados
         downloaded_attachments: set[str] = set()
