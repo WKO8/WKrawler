@@ -138,12 +138,13 @@ class CaseEvaluator:
                         captured_entities_by_type["emails"].add(m)
                 elif line.startswith("- phones:"):
                     raw = line.split("phones:", 1)[1].strip()
-                    for p in re.findall(r"\+?\d{1,3}[-.\s]?\(?\d{2,3}\)?[-.\s]?\d{4,5}[-.\s]?\d{4}", raw):
-                        captured_entities_by_type["phones"].add(p.strip())
+                    for p in re.findall(r"['\"]([^'\"]+)['\"]", raw):
+                        if p.strip():
+                            captured_entities_by_type["phones"].add(p.strip())
                 elif line.startswith("- usernames:"):
                     raw = line.split("usernames:", 1)[1].strip()
                     for u in re.findall(r"['\"](@?[a-zA-Z0-9._-]+)['\"]", raw):
-                        captured_entities_by_type["usernames"].add(u)
+                        captured_entities_by_type["usernames"].add(u.lstrip("@"))
                 elif line.startswith("- names:"):
                     raw = line.split("names:", 1)[1].strip()
                     for n in re.findall(r"['\"]([a-zA-ZÀ-ÿ\s]+)['\"]", raw):
@@ -184,7 +185,10 @@ class CaseEvaluator:
             for ent_k, ent_list in ents.items():
                 if ent_k in expected_entities_by_type and isinstance(ent_list, list):
                     for item in ent_list:
-                        expected_entities_by_type[ent_k].add(str(item).strip())
+                        value = str(item).strip()
+                        if ent_k == "usernames":
+                            value = value.lstrip("@")
+                        expected_entities_by_type[ent_k].add(value)
                 elif ent_k == "pgp_keys_present" and ent_list:
                     expected_entities_by_type["pgp_keys"].add("PGP_KEY_PRESENT")
 
@@ -249,11 +253,11 @@ class CaseEvaluator:
                 "f1_score": round(f1, 4),
             }
 
-        macro_precision = (total_tp / (total_tp + total_fp)) if (total_tp + total_fp) > 0 else 1.0
-        macro_recall = (total_tp / (total_tp + total_fn)) if (total_tp + total_fn) > 0 else 1.0
-        macro_f1 = (
-            (2 * macro_precision * macro_recall / (macro_precision + macro_recall))
-            if (macro_precision + macro_recall) > 0
+        micro_precision = (total_tp / (total_tp + total_fp)) if (total_tp + total_fp) > 0 else 1.0
+        micro_recall = (total_tp / (total_tp + total_fn)) if (total_tp + total_fn) > 0 else 1.0
+        micro_f1 = (
+            (2 * micro_precision * micro_recall / (micro_precision + micro_recall))
+            if (micro_precision + micro_recall) > 0
             else 0.0
         )
 
@@ -285,9 +289,9 @@ class CaseEvaluator:
                 "total_true_positives": total_tp,
                 "total_false_positives": total_fp,
                 "total_false_negatives": total_fn,
-                "macro_precision": round(macro_precision, 4),
-                "macro_recall": round(macro_recall, 4),
-                "macro_f1_score": round(macro_f1, 4),
+                "micro_precision": round(micro_precision, 4),
+                "micro_recall": round(micro_recall, 4),
+                "micro_f1_score": round(micro_f1, 4),
                 "total_decoys_tested": len(all_decoys),
                 "accepted_decoys_count": len(accepted_decoys),
                 "accepted_decoys_list": list(accepted_decoys),
@@ -337,7 +341,7 @@ class CaseEvaluator:
             f"    {'MÉDIA CONSOLIDADA':<22} | {'-':<4} | {'-':<4} | "
             f"{ov['total_true_positives']:<4} | {ov['total_false_positives']:<4} | "
             f"{ov['total_false_negatives']:<4} | "
-            f"{ov['macro_precision']:<6.2f} | {ov['macro_recall']:<6.2f} | {ov['macro_f1_score']:<6.2f}"
+            f"{ov['micro_precision']:<6.2f} | {ov['micro_recall']:<6.2f} | {ov['micro_f1_score']:<6.2f}"
         )
 
         print("\n[+] 3. ROBUSTEZ MATEMÁTICA CONTRA DECOYS & FALSOS POSITIVOS:")

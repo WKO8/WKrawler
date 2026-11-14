@@ -152,16 +152,16 @@ async def run_full_benchmark():
                 f"{dyn_spa} capturadas | SPA captura entidades injetadas via JS |"
             ),
             (
-                f"| **Precisão Média ($P$)** | {n_ov['macro_precision']:.2f} | "
-                f"{s_ov['macro_precision']:.2f} | Validação matemática elimina falsos positivos |"
+                f"| **Precisão Média ($P$)** | {n_ov['micro_precision']:.2f} | "
+                f"{s_ov['micro_precision']:.2f} | Validação matemática elimina falsos positivos |"
             ),
             (
-                f"| **Revocação Média ($R$)** | {n_ov['macro_recall']:.2f} | "
-                f"{s_ov['macro_recall']:.2f} | SPA possui maior revocação em páginas JS |"
+                f"| **Revocação Média ($R$)** | {n_ov['micro_recall']:.2f} | "
+                f"{s_ov['micro_recall']:.2f} | SPA possui maior revocação em páginas JS |"
             ),
             (
-                f"| **$F_1$-Score Consolidado** | {n_ov['macro_f1_score']:.2f} | "
-                f"{s_ov['macro_f1_score']:.2f} | Eficácia global do extrator |"
+                f"| **$F_1$-Score Consolidado** | {n_ov['micro_f1_score']:.2f} | "
+                f"{s_ov['micro_f1_score']:.2f} | Eficácia global do extrator |"
             ),
             (
                 f"| **Tempo Total de Coleta** | {native_time:.2f} segundos | "

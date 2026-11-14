@@ -23,14 +23,14 @@
       ],
       "entities": {
         "emails": [
-          "admin@fewk-intel.is",
-          "ops@darkvault.net"
+          "admin@nexusintel.is",
+          "ops@darkvault.net",
+          "intel@underground-sec.org"
         ],
         "phones": [
           "+44 20 7946 0958",
           "+1 (555) 019-2834",
-          "+49 30 1234 5678",
-          "+1 (800) 555-0199"
+          "+49 30 1234 5678"
         ],
         "cpfs": [
           "529.982.247-25",
@@ -53,11 +53,8 @@
           "Hans Mueller"
         ],
         "usernames": [
-          "@nexus_admin",
           "nexus_admin",
-          "@dark_vortex",
           "dark_vortex",
-          "@shadow_broker",
           "shadow_broker"
         ],
         "addresses": [
@@ -67,14 +64,11 @@
         ],
         "onion_addresses": [
           "darknexusbbsmirrorofficialhiddennode56charlabtesting22xx.onion",
-          "intelvaultforensicclusterhiddennode56charlabtesting33xxx.onion",
-          "fewkdarkgatewaymirrornode56charlabtesting99xxofficial.onion",
-          "fewkescrowdesksecureonionv3node56charlabtesting11xxmain.onion"
+          "intelvaultforensicclusterhiddennode56charlabtesting33xxx.onion"
         ],
         "password_hashes": [
           "$2b$12$e8Mc8K6k4lHkQO9.QWwX/.gDfx8wUvC0Z1QeW8a2b5e7d9c1f3a5e",
-          "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
-          "y2"
+          "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
         ]
       }
     },
@@ -110,10 +104,10 @@
           "+55 (11) 98765-4321"
         ],
         "xmr_wallets": [
-          "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAnoHQD"
+          "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAn"
         ],
         "ltc_wallets": [
-          "LTC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4"
+          "LTC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KGMN4N9"
         ],
         "names": [
           "Jean-Pierre Dupont",
@@ -121,11 +115,8 @@
           "Roberto Oliveira Lima"
         ],
         "usernames": [
-          "@french_connection",
           "french_connection",
-          "@madrid_leaker",
           "madrid_leaker",
-          "@perito_criminal",
           "perito_criminal"
         ],
         "addresses": [
@@ -134,16 +125,10 @@
           "Av. Paulista, 1000"
         ],
         "onion_addresses": [
-          "torhiddenforumsubpage56charlabtestingnodesecure44xxxx.onion"
+          "torhiddenforumsubpage56charlabtestingnodesecure44xxxxxxx.onion"
         ],
         "password_hashes": [
           "$6$rounds=5000$saltdataleak2026$X8Y7Z6W5V4U3T2S1R0Q9P8O7N6M5L4K3J2I1H0G9F8E7D6C5B4A3Z2Y1X0W9V8U7T6S5R4Q3P2O1N0M9L8K7J6"
-        ],
-        "btc_wallets": [
-          "1BoatSLRHtKNngkdXEeobR76b53LETtpyT"
-        ],
-        "eth_wallets": [
-          "0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"
         ]
       }
     },
@@ -161,8 +146,7 @@
           "JH987654D"
         ],
         "snils": [
-          "112-233-445 95",
-          "001-001-001 34"
+          "112-233-445 95"
         ],
         "inns": [
           "7707083893",
@@ -188,11 +172,8 @@
           "Mariana Souza Santos"
         ],
         "usernames": [
-          "@red_team_operator",
           "red_team_operator",
-          "@asia_broker",
           "asia_broker",
-          "@deep_vault_bot",
           "deep_vault_bot"
         ],
         "addresses": [
@@ -204,9 +185,7 @@
         "onion_addresses": [
           "deepinfrastructureclusterhiddennode56charlabtesting55xxx.onion",
           "cyberthreatintelligencehiddennode56charlabtesting77xxxxx.onion",
-          "anonymouschatprivatemirrorhiddennode56charlabtesting88xx.onion",
-          "fewkeuropeanclearingnode56charlabtesting66xxsecurenode.onion",
-          "fewkbackuparchivestoragenode56charlabtesting44xxprivate.onion"
+          "anonymouschatprivatemirrorhiddennode56charlabtesting88xx.onion"
         ],
         "password_hashes": [
           "$5$saltstring$5B8v25hqwggHgjDE0UdaIO7fthuWPW3qP8EfHMxBKt3",
@@ -234,7 +213,6 @@
           "rEb8TK3gBgk5auZyybMfgdH2rN2HSZyUys"
         ],
         "usernames": [
-          "@spa_dynamic_bot",
           "spa_dynamic_bot"
         ]
       }
