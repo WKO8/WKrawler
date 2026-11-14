@@ -91,7 +91,7 @@ def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
         "eth": ["0x742d35Cc6634C0532925a3b844Bc454e4438f44e"],
         "sol": ["HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH"],
         "xmr": [
-            "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAnoHQD"
+            "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAn"
         ],
     }
 
@@ -185,6 +185,18 @@ def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
         html_lines.append(f"<p>NINO Record: {nino}</p>")
     for inn in genuine_ids["inns"]:
         html_lines.append(f"<p>INN Tax ID: {inn}</p>")
+    for snils in genuine_ids["snils"]:
+        html_lines.append(f"<p>SNILS Registry: {snils}</p>")
+    html_lines.append("</section>")
+
+    # Inject every genuine phone and wallet declared in the ground truth, so that the
+    # oracle never contains an entity that is absent from the generated page.
+    html_lines.append("<section class='contact-and-wallet-directory'>")
+    for phone in sorted(genuine_phones):
+        html_lines.append(f"<p>Contact line: {phone}</p>")
+    for coin, wallets in genuine_crypto.items():
+        for wallet in wallets:
+            html_lines.append(f"<p>Wallet ({coin.upper()}): {wallet}</p>")
     html_lines.append("</section>")
 
     # Inject multi-class decoys
@@ -295,7 +307,14 @@ def test_multilingual_extraction_and_validation():
     )
 
     # 6. Verify Phones and Emails
-    assert len(parsed_page.phones & test_case["genuine_phones"]) >= 4
+    assert parsed_page.phones >= test_case["genuine_phones"]
+    assert parsed_page.snils >= set(test_case["genuine_ids"]["snils"])
+
+    # 7. Verify wallets (the synthetic Monero address has the real 95-character format).
+    assert parsed_page.btc_wallets >= set(test_case["genuine_crypto"]["btc"])
+    assert parsed_page.eth_wallets >= set(test_case["genuine_crypto"]["eth"])
+    assert parsed_page.sol_wallets >= set(test_case["genuine_crypto"]["sol"])
+    assert parsed_page.xmr_wallets >= set(test_case["genuine_crypto"]["xmr"])
     assert len(parsed_page.emails & test_case["genuine_emails"]) == len(
         test_case["genuine_emails"]
     )
