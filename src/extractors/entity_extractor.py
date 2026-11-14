@@ -32,6 +32,8 @@ class ForensicEntityExtractor(IEntityExtractor):
     PHONE_REGEX = re.compile(
         r"\+\d{1,3}[-.\s]?(?:\(\d{1,4}\)|\d{1,4})[-.\s]?\d{2,5}[-.\s]?\d{2,5}(?:[-.\s]?\d{2,4})*(?=\b)"
     )
+    PHONE_MIN_DIGITS = 10
+    PHONE_MAX_DIGITS = 15
     CNPJ_REGEX = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
     CPF_REGEX = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")
 
@@ -55,7 +57,9 @@ class ForensicEntityExtractor(IEntityExtractor):
     DOGE_REGEX = re.compile(r"\bD[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}\b")
     XMR_REGEX = re.compile(r"\b[48][1-9A-HJ-NP-Za-km-z]{94}(?:[1-9A-HJ-NP-Za-km-z]{11})?\b")
     TRX_REGEX = re.compile(r"\bT[1-9A-HJ-NP-Za-km-z]{33}\b")
-    LTC_REGEX = re.compile(r"\b(?:[LM][1-9A-HJ-NP-Za-km-z]{26,33}|ltc1[a-z0-9]{39,59})\b")
+    LTC_REGEX = re.compile(
+        r"\b(?:[LM][1-9A-HJ-NP-Za-km-z]{26,33}|ltc1[a-z0-9]{39,59}|LTC1[A-Z0-9]{39,59})\b"
+    )
     XRP_REGEX = re.compile(r"\br[1-9A-HJ-NP-Za-km-z]{24,34}\b")
 
     # Dark Net & Forensic Artifacts Regexes
@@ -183,7 +187,12 @@ class ForensicEntityExtractor(IEntityExtractor):
         r"Calle|Camino|Paseo|Carrera|Rue|Route|Via|Viale|Corso|Piazza|"
         r"Straße|Strasse|Gasse|Platz|Weg|ул\.|улица|проспект|пр-т|пер\.|переулок)"
     )
-    _P1 = r"\b\d{1,5}[A-Za-z]?\s+[A-Za-zÀ-žА-Яа-яЁё0-9\s\.\-]{2,40}\s+" + _STREET_TYPES_POST + r"\b"
+    # The street name is a short run of words WITHOUT digits and is matched lazily, so that the
+    # match stops at the first street-type word instead of swallowing a following address
+    # (e.g. "221B Baker Street and 10 Downing Street" yields two addresses).
+    _P1 = (
+        r"\b\d{1,5}[A-Za-z]?\s+(?:[A-Za-zÀ-žА-Яа-яЁё\.\-]+\s+){1,4}?" + _STREET_TYPES_POST + r"\b"
+    )
     _P2 = (
         r"\b"
         + _STREET_TYPES_PRE
@@ -226,7 +235,14 @@ class ForensicEntityExtractor(IEntityExtractor):
     def extract_entities(self, text: str) -> dict[str, Any]:
         """Extract all standard forensic entities from plain text."""
         emails = set(self.EMAIL_REGEX.findall(text))
-        phones = set(self.PHONE_REGEX.findall(text))
+        # E.164 allows at most 15 digits (country code included); numbers with fewer than 10
+        # digits are rejected as truncated, which is a conservative heuristic for most national
+        # numbering plans.
+        phones = {
+            p
+            for p in self.PHONE_REGEX.findall(text)
+            if self.PHONE_MIN_DIGITS <= sum(ch.isdigit() for ch in p) <= self.PHONE_MAX_DIGITS
+        }
         cnpjs = set(self.CNPJ_REGEX.findall(text))
 
         # Civil IDs
