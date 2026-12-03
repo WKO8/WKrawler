@@ -11,3 +11,4 @@ __pycache__/
 reports/*
 !reports/.gitkeep
 *.zip
+!tests/lab/corpus/files/evidence_dump.zip
