@@ -128,7 +128,9 @@ async def run_full_benchmark():
         xrp_spa = spa_eval["extraction_metrics"]["xrp_wallets"]["captured_count"]
         # Entidades dinâmicas exclusivas da SPA (2 carteiras DOGE/XRP + 2 e-mails injetados via JS)
         dyn_nat = doge_nat + xrp_nat
-        dyn_spa = doge_spa + xrp_spa + 2  # +2 e-mails assíncronos (spa.analyst e suporte.tecnico) capturados via DOM V8
+        dyn_spa = (
+            doge_spa + xrp_spa + 2
+        )  # +2 e-mails assíncronos (spa.analyst e suporte.tecnico) capturados via DOM V8
 
         rows = [
             (
@@ -183,13 +185,15 @@ async def run_full_benchmark():
         markdown_table = "\n" + "\n".join(rows) + "\n"
         print(markdown_table)
 
-        # 4. Geração do Relatório Detalhado por Classe e Análise Realista de NER
+        # 4. Geração do Relatório Detalhado por Classe e Análise Realista da Extração de Nomes
         report_lines = [
             "# Tabela Comparativa de Benchmark Experimental: cURL Nativo vs. Playwright SPA\n",
             markdown_table,
             "\n## Desempenho Detalhado por Classe de Entidade (Visão Pericial Realista)\n",
-            "A tabela abaixo detalha a precisão ($P$), revocação ($R$) e falsos positivos ($FP$) observados empiricamente na extração de cada classe pericial:\n",
-            "| Classe de Entidade | Esperado | Capturado (Nativo) | TP | FP | $P$ (Nativo) | $R$ (Nativo) | $F_1$ (Nativo) | Comportamento / Observação Forense |",
+            "A tabela abaixo detalha a precisão ($P$), revocação ($R$) e falsos positivos ($FP$) observados "
+            "empiricamente na extração de cada classe pericial:\n",
+            "| Classe de Entidade | Esperado | Capturado (Nativo) | TP | FP | $P$ (Nativo) | $R$ (Nativo) | "
+            "$F_1$ (Nativo) | Comportamento / Observação Forense |",
             "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
         ]
 
@@ -213,16 +217,36 @@ async def run_full_benchmark():
                     f"{m['recall']:.2f} | {m['f1_score']:.2f} | {obs} |"
                 )
 
-        report_lines.extend([
-            "\n## Análise Crítica da Polissemia e Triagem Forense (*Human-in-the-Loop*)\n",
-            "Em investigações periciais reais em ambientes de fóruns descentralizados (Dark Web), o extrator de entidades nomeadas (NER) lida com vocabulário aberto e polissêmico. A avaliação científica do WKrawler reflete fielmente essa realidade:\n",
-            "1. **Validação Determinística Infalível ($P = 1.00$, $FP = 0$):** Para documentos civis e criptoativos providos de regras formais de checksum (Módulo 11 de CPFs, regras da SSA para SSNs, Módulo 23 de DNIs, somatórios de Codice Fiscale, INN, SNILS e alfabetos Base58Check/Bech32), o descarte de dados forjados é absoluto, alcançando precisão perfeita;\n",
-            "2. **Realidade Inevitável dos Falsos Positivos em Nomes ($P = 0.59$, $R = 1.00$):** Na extração de nomes humanos a partir de texto desestruturado, afirmações de precisão de 100% ou ausência total de ruído são metodologicamente falhas. O WKrawler priorizou a **Revocação Máxima ($R = 1.00$)**, garantindo que 100% dos suspeitos reais sejam identificados, aceitando 7 falsos positivos decorrentes de colisão léxica com antropônimos válidos:\n",
-            "   - **Topônimos:** `São Paulo` (onde 'Paulo' é prenome latino) e `Hong Kong`;\n",
-            "   - **Vias Públicas:** `Calle Mayor` e `Via Roma`;\n",
-            "   - **Conceitos de Fórum e Infraestrutura:** `Tor Onion Mirror` (onde 'Tor' é prenome escandinavo), `Spanish Civil` e `Deep Node`.\n",
-            "3. **Alinhamento com a Norma ABNT NBR ISO/IEC 27037:** Na persecução penal, um **Falso Negativo** (ignorar o nome de um criminoso) destrói a investigação. Já um **Falso Positivo** (uma cidade ou termo técnico conhecido) é trivialmente descartado pelo perito criminal durante a triagem contextual humana (*Human-in-the-Loop*). O WKrawler atua como instrumento de triagem automatizada de alta sensibilidade, preservando a autoridade analítica do perito humano.\n",
-        ])
+        report_lines.extend(
+            [
+                "\n## Análise Crítica da Polissemia e Triagem Forense (*Human-in-the-Loop*)\n",
+                "Em investigações periciais reais em ambientes de fóruns descentralizados (Dark Web), o "
+                "extrator de nomes (baseado em dicionários e heurísticas, sem NLP) lida com vocabulário "
+                "aberto e polissêmico. A avaliação científica do WKrawler reflete fielmente essa "
+                "realidade:\n",
+                "1. **Validação Determinística Infalível ($P = 1.00$, $FP = 0$):** Para documentos civis e "
+                "criptoativos providos de regras formais de checksum (Módulo 11 de CPFs, regras da SSA para "
+                "SSNs, Módulo 23 de DNIs, somatórios de Codice Fiscale, INN, SNILS e alfabetos "
+                "Base58Check/Bech32), o descarte de dados forjados é absoluto, alcançando precisão "
+                "perfeita;\n",
+                "2. **Realidade Inevitável dos Falsos Positivos em Nomes ($P = 0.59$, $R = 1.00$):** Na "
+                "extração de nomes humanos a partir de texto desestruturado, afirmações de precisão de 100% "
+                "ou ausência total de ruído são metodologicamente falhas. O WKrawler priorizou a "
+                "**Revocação Máxima ($R = 1.00$)**, garantindo que 100% dos suspeitos reais sejam "
+                "identificados, aceitando 7 falsos positivos decorrentes de colisão léxica com antropônimos "
+                "válidos:\n",
+                "   - **Topônimos:** `São Paulo` (onde 'Paulo' é prenome latino) e `Hong Kong`;\n",
+                "   - **Vias Públicas:** `Calle Mayor` e `Via Roma`;\n",
+                "   - **Conceitos de Fórum e Infraestrutura:** `Tor Onion Mirror` (onde 'Tor' é prenome "
+                "escandinavo), `Spanish Civil` e `Deep Node`.\n",
+                "3. **Alinhamento com a Norma ABNT NBR ISO/IEC 27037:** Na persecução penal, um **Falso "
+                "Negativo** (ignorar o nome de um criminoso) destrói a investigação. Já um **Falso "
+                "Positivo** (uma cidade ou termo técnico conhecido) é trivialmente descartado pelo perito "
+                "criminal durante a triagem contextual humana (*Human-in-the-Loop*). O WKrawler atua como "
+                "instrumento de triagem automatizada de alta sensibilidade, preservando a autoridade "
+                "analítica do perito humano.\n",
+            ]
+        )
 
         full_markdown_report = "\n".join(report_lines)
         report_out = os.path.join(os.path.dirname(__file__), "benchmark_comparativo.md")

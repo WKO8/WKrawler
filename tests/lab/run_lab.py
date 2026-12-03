@@ -30,7 +30,7 @@ def main():
 
     print("=" * 75)
     print("WKrawler DFIR - Laboratório Experimental Controlado")
-    print("Padrão: ABNT NBR ISO/IEC 27037:2013 | CPP Arts. 158-A a 158-F")
+    print("Padrão: ISO/IEC 27037:2012 | CPP Arts. 158-A a 158-F")
     print("=" * 75)
 
     server_manager = LabServerManager(port=args.port)

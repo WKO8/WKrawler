@@ -25,7 +25,7 @@ A tabela abaixo apresenta a consolidação por classe POLE (10 entidades esperad
 | **Hashes de Senha (bcrypt/sha512/md5crypt)** | 10 | 10 | 10 | 0 | 1.00 | 1.00 | 1.00 | Identificação por estrutura e assinaturas de hash |
 | **E-mails Forenses** | 10 | 9 | 7 | 2 | 0.78 | 0.70 | 0.74 | Validação de sintaxe RFC e filtragem de domínios (2 FP contextuais) |
 | **Endereços Físicos Multiparadigma** | 10 | 9 | 8 | 1 | 0.89 | 0.80 | 0.84 | Reconhecimento de padrões de logradouros (1 FP contextual) |
-| **Nomes Humanos (NER)** | 10 | 17 | 10 | 7 | 0.59 | 1.00 | 0.74 | Revocação total; falsos positivos decorrentes de polissemia léxica |
+| **Nomes Humanos** | 10 | 17 | 10 | 7 | 0.59 | 1.00 | 0.74 | Revocação total; falsos positivos decorrentes de polissemia léxica |
 | **Telefones Internacionais** | 10 | 8 | 8 | 0 | 1.00 | 0.80 | 0.89 | Conformidade com padrão internacional E.164 |
 | **Usernames de Fórum** | 10 | 9 | 9 | 0 | 1.00 | 0.90 | 0.95 | Identificadores contextuais (+1 capturado no motor SPA) |
 | **Nós Onion v3 e Chaves PGP** | 10 | 9 | 9 | 0 | 1.00 | 0.90 | 0.95 | Endereços Onion v3 (56 caracteres) e blocos de chaves PGP |
@@ -61,7 +61,7 @@ A tabela abaixo detalha o desempenho individual de cada sub-padrão e rotina de 
 
 ## Análise Crítica da Polissemia e Triagem Forense (*Human-in-the-Loop*)
 
-Em investigações periciais reais em ambientes de fóruns descentralizados (Dark Web), o extrator de entidades nomeadas (NER) lida com vocabulário aberto e polissêmico. A avaliação científica do WKrawler reflete fielmente essa realidade:
+Em investigações periciais reais em ambientes de fóruns descentralizados (Dark Web), o extrator de nomes (baseado em dicionários e heurísticas, sem NLP) lida com vocabulário aberto e polissêmico. A avaliação científica do WKrawler reflete fielmente essa realidade:
 
 1. **Validação por Regras Formais e Dígitos Verificadores ($P = 1.00$, $FP = 0$):** Para documentos civis e carteiras de criptoativos que possuem especificação matemática estrita (como o cálculo do Módulo 11 para CPFs, regras da SSA para SSNs, Módulo 23 para DNIs, além dos algoritmos de controle de Codice Fiscale, INN, SNILS e checksums Base58Check/Bech32), a verificação algorítmica elimina sequências inválidas ou geradas aleatoriamente, atingindo precisão máxima;
 
