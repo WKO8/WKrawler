@@ -4,7 +4,7 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
 
 ---
 
-## ⚖️ Nota de Enquadramento Pericial e Validade Jurídica
+## Nota de Enquadramento Pericial e Validade Jurídica
 
 > 
 > O **WKrawler** foi desenvolvido como um **instrumento técnico auxiliar** para a coleta automatizada e preservação de evidências digitais. Conforme estabelecido pelas boas práticas periciais e pelo direito processual (CPP Art. 158-A a 158-F - Cadeia de Custódia):
@@ -14,7 +14,13 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
 
 ---
 
-## 🚀 Recursos Principais
+## Aviso de Uso Legal e Ético
+
+O WKrawler coleta conteúdo de redes públicas e de serviços `.onion` e extrai dados potencialmente sensíveis (documentos civis, carteiras de criptoativos, e-mails, hashes de senha). Use-o **somente** em alvos que você tenha autorização legal para investigar, como perícias e investigações formalmente autorizadas, pesquisa acadêmica em ambiente controlado ou os seus próprios sistemas. O laboratório em `tests/lab/` usa apenas dados sintéticos. Respeite a legislação aplicável (incluindo a LGPD) e os termos de uso dos serviços acessados. Os autores não se responsabilizam pelo uso indevido da ferramenta.
+
+---
+
+## Recursos Principais
 
 - **Motor Pericial Nativo (`native` / cURL)**:
   - Utiliza exclusivamente o binário `/usr/bin/curl` com `--trace-ascii` e `--trace-time` para auditoria real da camada de rede sem geração de logs sintéticos.
@@ -67,13 +73,13 @@ O **WKrawler** é uma ferramenta de suporte técnico para investigação forense
 
 ---
 
-## 🛠️ Como Usar
+## Como Usar
 
 ### Pré-requisitos (Instalação Direta)
 - **Tor**: `sudo apt install tor` (Linux) ou `brew install tor` (Mac).
 - **ExifTool**: `sudo apt install libimage-exiftool-perl` (Linux) ou `brew install exiftool` (Mac).
 - **tcpdump** (opcional para PCAP): `sudo apt install tcpdump` (Linux).
-- **Python 3.10+**
+- **Python 3.11+**
 
 ### Instalação Direta
 ```bash
@@ -87,7 +93,7 @@ pip install -r requirements.txt
 
 ---
 
-## 🐳 Execução Via Container Docker Imutável (Ambiente Isolado)
+## Execução Via Container Docker Imutável (Ambiente Isolado)
 
 Para garantir 100% de isolamento e reprodutibilidade pericial em qualquer ambiente sem necessidade de instalar dependências locais:
 
@@ -101,7 +107,7 @@ docker run --rm -v $(pwd)/reports:/app/reports wkrawler http://v2c7...onion 2 --
 
 ---
 
-## 💻 Exemplos de Execução CLI (Nativo)
+## Exemplos de Execução CLI (Nativo)
 
 **1. Coleta na Dark Net (.onion) com Assinatura Ed25519, Carimbo TSA, Metadados Periciais e Screenshot:**
 ```bash
@@ -134,7 +140,7 @@ python verify_case.py reports/exemplo_com_2026-08-13_12-00-00 --trusted-pubkey /
 
 ---
 
-## ⚖️ Estrutura do Caso de Evidências (ISO/IEC 27037)
+## Estrutura do Caso de Evidências (ISO/IEC 27037)
 
 Cada investigação gera um diretório autônomo em `reports/<dominio_timestamp>/`:
 - `metadata.json`: Proveniência da execução CLI, dados do perito/caso, status Pre-flight Tor, hash do código-fonte e status NTP.
@@ -156,7 +162,7 @@ Cada investigação gera um diretório autônomo em `reports/<dominio_timestamp>
 
 ---
 
-## ⚙️ Configuração de Ambiente (.env.example)
+## Configuração de Ambiente (.env.example)
 
 A configuração de variáveis de ambiente via arquivo `.env` é **totalmente opcional**, uma vez que todos os parâmetros periciais do WKrawler podem ser informados diretamente via argumentos de linha de comando (CLI) ou possuem valores forenses seguros predefinidos.
 
@@ -175,7 +181,7 @@ Caso deseje pré-definir termos de busca e palavras-chave adicionais para contag
 
 ---
 
-## 🧪 Homologação e Execução dos Testes
+## Homologação e Execução dos Testes
 
 O WKrawler possui uma suíte rigorosa de testes automatizados voltada à validação de conformidade com as diretrizes técnicas da norma **ISO/IEC 27037:2012**, integridade da cadeia de custódia e proteção contra adulterações (*anti-tampering*).
 
@@ -214,13 +220,13 @@ pytest -v
 Qualquer caso pericial gerado pelo WKrawler pode ser auditado e homologado de forma autônoma e independente por peritos, assistentes técnicos ou autoridades judiciais:
 
 ```bash
-# Validação pericial em 3 etapas (hashes físicos SHA-256, assinatura Ed25519 e carimbo TSA):
 python verify_case.py <caminho_do_relatorio>
-
-# Exemplo:
-python verify_case.py reports/exemplo_com_2026-08-13_12-00-00
-
-# Validação com confronto de chave pública confiável do perito (PEM):
-python verify_case.py reports/exemplo_com_2026-08-13_12-00-00 --trusted-pubkey /caminho/minha_chave_publica.pem
 ```
 
+Veja a seção *Exemplos de Execução CLI* para as opções (incluindo `--trusted-pubkey`). A verificação ocorre em 3 etapas: hashes físicos SHA-256, assinatura Ed25519 e carimbo TSA RFC 3161.
+
+---
+
+## Licença
+
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
