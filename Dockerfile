@@ -1,4 +1,4 @@
-FROM python:3.10-slim-bullseye
+FROM python:3.12-slim-bookworm
 
 # Prevenir prompts interativos no apt
 ENV DEBIAN_FRONTEND=noninteractive
@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tcpdump \
     ca-certificates \
     tzdata \
+    libatomic1 \
     git \
     && rm -rf /var/lib/apt/lists/*
 
@@ -22,7 +23,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Instalar Playwright Chromium e dependências de sistema
-RUN python -m playwright install --with-deps chromium || true
+RUN python -m playwright install --with-deps chromium
 
 # Copiar código-fonte da aplicação
 COPY . .
