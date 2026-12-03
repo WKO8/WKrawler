@@ -1,6 +1,6 @@
 """Core HTML & DOM Parser for Forensic Web Crawling.
 
-Coordinates Selectolax DOM traversal, forensic entity extraction, and NLP name resolution.
+Coordinates Selectolax DOM traversal, forensic entity extraction, and dictionary-based name resolution.
 """
 
 from __future__ import annotations

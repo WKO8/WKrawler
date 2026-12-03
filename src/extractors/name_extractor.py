@@ -1,4 +1,4 @@
-"""Forensic Name Extractor with NLP filtering, international Unicode support, and dictionary validation."""
+"""Forensic Name Extractor with heuristic filtering, Unicode support and dictionary validation."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ class ForensicNameExtractor:
         "adv.",
     }
 
-    # Domain-Agnostic Multilingual Web UI / Forum Stopwords (English, Russian, German, French, Spanish, Portuguese)
+    # Domain-agnostic multilingual web UI / forum stopwords (EN, RU, DE, FR, ES, PT)
     WEB_UI_STOPWORDS: ClassVar[set[str]] = {
         # English / General Forum & Web Navigation
         "home",
@@ -183,7 +183,7 @@ class ForensicNameExtractor:
         "tel",
         "fax",
         "address",
-        # Common Street, Architectural, and Spatial Designators (Avoids false positive names like Baker Street)
+        # Street, architectural and spatial designators (avoids false positives like Baker Street)
         "street",
         "avenue",
         "road",
@@ -307,7 +307,7 @@ class ForensicNameExtractor:
 
     @classmethod
     def is_valid_name(cls, candidate: str) -> str | None:
-        """Validates if a candidate is an authentic human name using dictionary datasets and linguistic rules."""
+        """Validate a candidate as a human name using dictionary datasets and linguistic rules."""
         words = candidate.split()
         if not words or len(words) < 2:
             return None
