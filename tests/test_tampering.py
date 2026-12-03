@@ -253,7 +253,7 @@ def test_vector_7_untrusted_public_key_substitution(clean_case, tmp_path, capsys
 
 
 def test_vector_8_tsa_token_tampering(clean_case):
-    """VETOR 8: Substituição do token de Carimbo do Tempo TSA RFC 3161 (integrity.sha256.tsr) por bytes forjados."""
+    """VETOR 8: Substituição do token TSA RFC 3161 (integrity.sha256.tsr) por bytes forjados."""
     evidence_dir = clean_case["evidence"]
     tsr_path = os.path.join(evidence_dir, "integrity.sha256.tsr")
 

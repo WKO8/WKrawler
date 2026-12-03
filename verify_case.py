@@ -9,8 +9,7 @@ from src.utils.forensics import ForensicUtils
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "WKrawler DFIR - Verificador Independente de Integridade em 3 Etapas "
-            "(ISO/IEC 27037:2012)"
+            "WKrawler DFIR - Verificador Independente de Integridade em 3 Etapas (ISO/IEC 27037:2012)"
         ),
         formatter_class=argparse.RawTextHelpFormatter,
     )

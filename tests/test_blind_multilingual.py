@@ -5,18 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-import pytest
-
 from src.core.parser import HTMLParser
-from src.extractors.validators import (
-    CodiceFiscaleValidator,
-    CPFValidator,
-    DNIValidator,
-    INNValidator,
-    NINOValidator,
-    SNILSValidator,
-    SSNValidator,
-)
 
 
 def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
@@ -252,16 +241,12 @@ def test_multilingual_extraction_and_validation():
     )
 
     accepted_decoys = all_extracted_entities & test_case["decoys"]
-    assert (
-        len(accepted_decoys) == 0
-    ), f"Decoy rejection failed! Extracted malicious decoys: {accepted_decoys}"
+    assert len(accepted_decoys) == 0, f"Decoy rejection failed! Extracted malicious decoys: {accepted_decoys}"
 
     # 2. Verify High Recall on Names (Must detect authentic multilingual names)
     matched_names = parsed_page.names & test_case["genuine_names"]
     name_recall = len(matched_names) / len(test_case["genuine_names"])
-    assert (
-        name_recall >= 0.80
-    ), f"Expected name recall >= 0.80, got {name_recall:.2f} ({matched_names})"
+    assert name_recall >= 0.80, f"Expected name recall >= 0.80, got {name_recall:.2f} ({matched_names})"
 
     # 3. Verify High Precision on Names (No UI noise words accepted as names)
     assert not any(
@@ -296,9 +281,9 @@ def test_multilingual_extraction_and_validation():
     assert len(parsed_page.dnis & set(test_case["genuine_ids"]["dnis"])) == len(
         test_case["genuine_ids"]["dnis"]
     )
-    assert len(
-        parsed_page.codice_fiscale & set(test_case["genuine_ids"]["codice_fiscale"])
-    ) == len(test_case["genuine_ids"]["codice_fiscale"])
+    assert len(parsed_page.codice_fiscale & set(test_case["genuine_ids"]["codice_fiscale"])) == len(
+        test_case["genuine_ids"]["codice_fiscale"]
+    )
     assert len(parsed_page.ninos & set(test_case["genuine_ids"]["ninos"])) == len(
         test_case["genuine_ids"]["ninos"]
     )
@@ -315,6 +300,4 @@ def test_multilingual_extraction_and_validation():
     assert parsed_page.eth_wallets >= set(test_case["genuine_crypto"]["eth"])
     assert parsed_page.sol_wallets >= set(test_case["genuine_crypto"]["sol"])
     assert parsed_page.xmr_wallets >= set(test_case["genuine_crypto"]["xmr"])
-    assert len(parsed_page.emails & test_case["genuine_emails"]) == len(
-        test_case["genuine_emails"]
-    )
+    assert len(parsed_page.emails & test_case["genuine_emails"]) == len(test_case["genuine_emails"])

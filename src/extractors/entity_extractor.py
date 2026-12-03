@@ -57,9 +57,7 @@ class ForensicEntityExtractor(IEntityExtractor):
     DOGE_REGEX = re.compile(r"\bD[5-9A-HJ-NP-U][1-9A-HJ-NP-Za-km-z]{32}\b")
     XMR_REGEX = re.compile(r"\b[48][1-9A-HJ-NP-Za-km-z]{94}(?:[1-9A-HJ-NP-Za-km-z]{11})?\b")
     TRX_REGEX = re.compile(r"\bT[1-9A-HJ-NP-Za-km-z]{33}\b")
-    LTC_REGEX = re.compile(
-        r"\b(?:[LM][1-9A-HJ-NP-Za-km-z]{26,33}|ltc1[a-z0-9]{39,59}|LTC1[A-Z0-9]{39,59})\b"
-    )
+    LTC_REGEX = re.compile(r"\b(?:[LM][1-9A-HJ-NP-Za-km-z]{26,33}|ltc1[a-z0-9]{39,59}|LTC1[A-Z0-9]{39,59})\b")
     XRP_REGEX = re.compile(r"\br[1-9A-HJ-NP-Za-km-z]{24,34}\b")
 
     # Dark Net & Forensic Artifacts Regexes
@@ -190,9 +188,7 @@ class ForensicEntityExtractor(IEntityExtractor):
     # The street name is a short run of words WITHOUT digits and is matched lazily, so that the
     # match stops at the first street-type word instead of swallowing a following address
     # (e.g. "221B Baker Street and 10 Downing Street" yields two addresses).
-    _P1 = (
-        r"\b\d{1,5}[A-Za-z]?\s+(?:[A-Za-zÀ-žА-Яа-яЁё\.\-]+\s+){1,4}?" + _STREET_TYPES_POST + r"\b"
-    )
+    _P1 = r"\b\d{1,5}[A-Za-z]?\s+(?:[A-Za-zÀ-žА-Яа-яЁё\.\-]+\s+){1,4}?" + _STREET_TYPES_POST + r"\b"
     _P2 = (
         r"\b"
         + _STREET_TYPES_PRE

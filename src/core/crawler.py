@@ -279,14 +279,10 @@ class AsyncCrawler:
 
             try:
                 html_sha256 = (
-                    ForensicUtils.calculate_sha256(body_path)
-                    if await _async_exists(body_path)
-                    else None
+                    ForensicUtils.calculate_sha256(body_path) if await _async_exists(body_path) else None
                 )
                 trace_sha256 = (
-                    ForensicUtils.calculate_sha256(trace_path)
-                    if await _async_exists(trace_path)
-                    else None
+                    ForensicUtils.calculate_sha256(trace_path) if await _async_exists(trace_path) else None
                 )
 
                 if not await _async_exists(body_path) or not HTMLParser.is_html_or_text_file(body_path):
