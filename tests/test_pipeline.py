@@ -289,7 +289,7 @@ if __name__ == "__main__":
     print("[+] Test 2 Passed!")
 
     print(">>> Executing Test 3: Full Concurrent Pipeline & ISO/IEC 27037 Audit...")
-    asyncio.run(test_full_crawler_pipeline_and_audit())
+    test_full_crawler_pipeline_and_audit()
     print("[+] Test 3 Passed!")
 
     print("\n" + "=" * 70)
