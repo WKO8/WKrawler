@@ -10,6 +10,7 @@ import logging
 import re
 from typing import Any, ClassVar
 
+from src.extractors.address_patterns import POSTAL_CODE_REGEX, STREET_ADDRESS_REGEX
 from src.extractors.crypto_validators import (
     RIPPLE_ALPHABET,
     Base58CheckValidator,
@@ -181,37 +182,9 @@ class ForensicEntityExtractor(IEntityExtractor):
         "default",
     }
 
-    _STREET_TYPES_POST = (
-        r"(?:Street|St\.?|Avenue|Ave\.?|Boulevard|Blvd\.?|Road|Rd\.?|Drive|Dr\.?|"
-        r"Lane|Ln\.?|Way|Court|Ct\.?|Place|Pl\.?|Square|Sq\.?|Terrace|Ter\.?|"
-        r"Highway|Hwy\.?|Alley|Parkway|Pkwy\.?|Circle|Cir\.?)"
-    )
-    _STREET_TYPES_PRE = (
-        r"(?:Rua|Av\.|Avenida|Al\.|Alameda|Rod\.|Rodovia|Praça|Travessa|"
-        r"Calle|Camino|Paseo|Carrera|Rue|Route|Via|Viale|Corso|Piazza|"
-        r"Straße|Strasse|Gasse|Platz|Weg|ул\.|улица|проспект|пр-т|пер\.|переулок)"
-    )
-    # The street name is a short run of words WITHOUT digits and is matched lazily, so that the
-    # match stops at the first street-type word instead of swallowing a following address
-    # (e.g. "221B Baker Street and 10 Downing Street" yields two addresses).
-    _P1 = r"\b\d{1,5}[A-Za-z]?\s+(?:[A-Za-zÀ-žА-Яа-яЁё\.\-]+\s+){1,4}?" + _STREET_TYPES_POST + r"\b"
-    _P2 = (
-        r"\b"
-        + _STREET_TYPES_PRE
-        + r"\s+[A-Za-zÀ-žА-Яа-яЁё0-9\s\.\-]{2,40}?(?:,\s*\d{1,5}[A-Za-z]?|\s+\d{1,5}[A-Za-z]?)\b"
-    )
-    _P3 = r"\b[A-Za-zÀ-ž0-9\-]+(?:straße|strasse|gasse|platz|allee|weg)\s*(?:,\s*|\s+)\d{1,5}[A-Za-z]?\b"
-
-    STREET_ADDRESS_REGEX = re.compile(rf"(?:{_P1}|{_P2}|{_P3})", re.IGNORECASE)
-
-    POSTAL_CODE_REGEX = re.compile(
-        r"\b(?:CEP\s*:?\s*)?\d{5}-\d{3}\b|"
-        r"(?<!\)\s)(?<!\)\b)\b\d{5}-\d{4}\b|"
-        r"(?:ZIP|Postal(?:\s+Code)?|Postcode)\s*[:#]?\s*\b\d{5}\b|"
-        r"\b[A-Z]{1,2}\d[A-Z\d]?\s+\d[A-Z]{2}\b|"
-        r"\b[A-CEGHJ-NPR-TV-Z]\d[A-CEGHJ-NPR-TV-Z]\s+\d[A-CEGHJ-NPR-TV-Z]\d\b",
-        re.IGNORECASE,
-    )
+    # Street addresses and postal codes: see src/extractors/address_patterns.py.
+    STREET_ADDRESS_REGEX = STREET_ADDRESS_REGEX
+    POSTAL_CODE_REGEX = POSTAL_CODE_REGEX
 
     def __init__(
         self,
