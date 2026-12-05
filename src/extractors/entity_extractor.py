@@ -10,6 +10,12 @@ import logging
 import re
 from typing import Any, ClassVar
 
+from src.extractors.crypto_validators import (
+    RIPPLE_ALPHABET,
+    Base58CheckValidator,
+    Bech32Validator,
+    SolanaAddressValidator,
+)
 from src.extractors.validators import (
     CNPJValidator,
     CodiceFiscaleValidator,
@@ -217,8 +223,14 @@ class ForensicEntityExtractor(IEntityExtractor):
         nino_validator: IDocumentValidator | None = None,
         snils_validator: IDocumentValidator | None = None,
         inn_validator: IDocumentValidator | None = None,
+        validate_wallets: bool = True,
+        solana_require_on_curve: bool = True,
     ) -> None:
-        """Initialize document validators with optional overrides or standard defaults."""
+        """Initialize document validators with optional overrides or standard defaults.
+
+        ``validate_wallets=False`` reproduces the shape-only (regex) wallet extraction, kept so the
+        effect of the checksum validators can be measured against the same code base.
+        """
         self.cpf_validator = cpf_validator or CPFValidator()
         self.cnpj_validator = cnpj_validator or CNPJValidator()
         self.ssn_validator = ssn_validator or SSNValidator()
@@ -227,6 +239,15 @@ class ForensicEntityExtractor(IEntityExtractor):
         self.nino_validator = nino_validator or NINOValidator()
         self.snils_validator = snils_validator or SNILSValidator()
         self.inn_validator = inn_validator or INNValidator()
+        self.validate_wallets = validate_wallets
+        self.btc_b58 = Base58CheckValidator({0x00, 0x05})
+        self.btc_bech32 = Bech32Validator({"bc"})
+        self.doge_b58 = Base58CheckValidator({0x1E, 0x16})
+        self.ltc_b58 = Base58CheckValidator({0x30, 0x32, 0x05})
+        self.ltc_bech32 = Bech32Validator({"ltc"})
+        self.trx_b58 = Base58CheckValidator({0x41})
+        self.xrp_b58 = Base58CheckValidator({0x00}, RIPPLE_ALPHABET)
+        self.sol_validator = SolanaAddressValidator(require_on_curve=solana_require_on_curve)
 
     def extract_entities(self, text: str) -> dict[str, Any]:
         """Extract all standard forensic entities from plain text."""
@@ -272,6 +293,16 @@ class ForensicEntityExtractor(IEntityExtractor):
         trx_wallets = set(self.TRX_REGEX.findall(text))
         ltc_wallets = set(self.LTC_REGEX.findall(text))
         xrp_wallets = set(self.XRP_REGEX.findall(text))
+        if self.validate_wallets:
+            btc_wallets = {w for w in btc_wallets if self.btc_b58.validate(w) or self.btc_bech32.validate(w)}
+            doge_wallets = {w for w in doge_wallets if self.doge_b58.validate(w)}
+            trx_wallets = {w for w in trx_wallets if self.trx_b58.validate(w)}
+            ltc_wallets = {w for w in ltc_wallets if self.ltc_b58.validate(w) or self.ltc_bech32.validate(w)}
+            xrp_wallets = {w for w in xrp_wallets if self.xrp_b58.validate(w)}
+            # Solana has no checksum: accept only 32-byte (on-curve) keys that are not a valid address
+            # of another Base58Check chain.
+            claimed = btc_wallets | doge_wallets | trx_wallets | ltc_wallets | xrp_wallets
+            sol_wallets = {w for w in sol_wallets - claimed if self.sol_validator.validate(w)}
 
         # Network & Darknet
         onion_addresses = {o.lower() for o in set(self.ONION_V3_REGEX.findall(text))}
