@@ -47,7 +47,7 @@ def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
         "cpfs": ["529.982.247-25", "111.444.777-35"],
         "ssns": ["123-45-6789", "456-78-9012"],
         "dnis": ["12345678Z", "87654321X"],
-        "codice_fiscale": ["RSSMRA85M01H501Z", "VRDGPP78E15L219K"],
+        "codice_fiscale": ["RSSMRA85M01H501Q", "VRDGPP78E15L219O"],
         "ninos": ["AB123456C", "JH987654D"],
         "snils": ["112-233-445 95"],
         "inns": ["7707083893", "500100732259"],
@@ -80,7 +80,7 @@ def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
         "eth": ["0x742d35Cc6634C0532925a3b844Bc454e4438f44e"],
         "sol": ["HN7cABqLq46Es1jh92dQQisAq662SmxELLLsHHe4YWrH"],
         "xmr": [
-            "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAn"
+            "49SSro2uDCuNWSWXFZfMQyjVeg6VYcvQKEvjGkEgR1NYAsFKpmx3N6FQb9MDcR1r12d2pDrhqvnAKCfCucYc1LSwLdm3ShH"
         ],
     }
 
@@ -106,7 +106,7 @@ def generate_blind_test_case(seed: int = 42) -> dict[str, Any]:
         # Fake Crypto (illegal base58 characters: 0, O, I, l)
         "1A1zP1eP5QGefi2DMPTfTL5SLmv7000000",
         "3J98t1WpEZ73CNmQviecrnyiWrnqRh0000",
-        "44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXMV33WDReSr62UBfmZXQgsswHNnoTGjPJaShedkitrzVDAn3QAno000",
+        "49SSro2uDCuNWSWXFZfMQyjVeg6VYcvQKEvjGkEgR1NYAsFKpmx3N6FQb9MDcR1r12d2pDrhqvnAKCfCucYc1LSwLdm3ShHo000",
         # Multilingual Web UI Noise Words (Must never be accepted as names)
         "Home Page",
         "Login Register",

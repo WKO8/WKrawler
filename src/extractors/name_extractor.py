@@ -4,28 +4,11 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any, ClassVar
+from typing import ClassVar
+
+from src.extractors.name_lookup import get_name_lookup
 
 logger = logging.getLogger(__name__)
-
-_ND_INSTANCE = None
-
-
-def get_names_dataset() -> Any:
-    """Lazy loader for NameDataset instance."""
-    global _ND_INSTANCE
-    if _ND_INSTANCE is None:
-        try:
-            from names_dataset import NameDataset
-
-            _ND_INSTANCE = NameDataset()
-        except ImportError:
-            logger.debug("names_dataset not installed, falling back to heuristic name filtering.")
-            return None
-        except Exception as e:
-            logger.warning("Error initializing NameDataset: %s", e)
-            return None
-    return _ND_INSTANCE
 
 
 class ForensicNameExtractor:
@@ -321,41 +304,12 @@ class ForensicNameExtractor:
         if any(w.lower() in cls.FORBIDDEN_WORDS_LOWER for w in words):
             return None
 
-        nd = get_names_dataset()
-        if not nd:
+        lookup = get_name_lookup()
+        if not lookup:
             return " ".join(words)
 
         def _check_token(token: str) -> tuple[bool, bool]:
-            res = nd.search(token)
-            if not res:
-                # Handle hyphenated parts (e.g. Jean-Pierre)
-                subparts = token.split("-")
-                if len(subparts) > 1 and all(nd.search(sp) for sp in subparts):
-                    return True, True
-                return False, False
-
-            fn = res.get("first_name")
-            ln = res.get("last_name")
-            is_fn = False
-            is_ln = False
-
-            # Strict rank thresholding to eliminate obscure dictionary noun collisions
-            if fn and fn.get("rank"):
-                ranks = [r for r in fn["rank"].values() if r is not None]
-                if ranks and min(ranks) <= 4000:
-                    is_fn = True
-            elif fn and fn.get("country"):
-                # Meaningful population presence
-                is_fn = sum(fn["country"].values()) > 0.05
-
-            if ln and ln.get("rank"):
-                ranks = [r for r in ln["rank"].values() if r is not None]
-                if ranks and min(ranks) <= 4000:
-                    is_ln = True
-            elif ln and ln.get("country"):
-                is_ln = sum(ln["country"].values()) > 0.05
-
-            return is_fn, is_ln
+            return lookup.is_first_name(token), lookup.is_last_name(token)
 
         valid_words: list[str] = []
         has_first_name = False

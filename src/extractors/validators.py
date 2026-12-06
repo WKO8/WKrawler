@@ -12,6 +12,13 @@ from typing import ClassVar
 from src.interfaces.base_extractor import IDocumentValidator
 
 
+class PassThroughValidator(IDocumentValidator):
+    """Accepts any non-empty string: used by the regex-only baseline, which keeps the patterns but drops validation."""
+
+    def validate(self, document_id: str) -> bool:
+        return bool(document_id) and isinstance(document_id, str)
+
+
 class CPFValidator(IDocumentValidator):
     """Brazilian CPF validation via Modulo 11 check digits."""
 
@@ -65,12 +72,12 @@ class CNPJValidator(IDocumentValidator):
 class SSNValidator(IDocumentValidator):
     """US Social Security Number (SSN) format and range validation."""
 
-    _PATTERN = re.compile(r"^(?!000|666|9\d{2})\d{3}-(?!00)\d{2}-(?!0000)\d{4}$")
+    _PATTERN = re.compile(r"^(?!000|666|9\d{2})\d{3}[-. ]?(?!00)\d{2}[-. ]?(?!0000)\d{4}$")
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
             return False
-        clean = document_id.strip()
+        clean = re.sub(r" ?- ?", "-", document_id.strip())
         return bool(self._PATTERN.match(clean))
 
 
@@ -83,7 +90,7 @@ class DNIValidator(IDocumentValidator):
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
             return False
-        clean = re.sub(r"[\s-]", "", document_id).upper()
+        clean = re.sub(r"[\s.-]", "", document_id).upper()
         if len(clean) != 9:
             return False
 
@@ -101,22 +108,55 @@ class DNIValidator(IDocumentValidator):
 
 
 class CodiceFiscaleValidator(IDocumentValidator):
-    """Italian Codice Fiscale alphanumeric format validation."""
+    """Italian Codice Fiscale validation: structure, plausible day of birth and the control character.
 
-    _PATTERN = re.compile(r"^[A-Z]{6}\d{2}[A-EHLMPR-T][0-3]\d[A-Z]\d{3}[A-Z]$", re.IGNORECASE)
+    The 16th character is computed from the first 15: characters in odd positions (1st, 3rd, ...) go through
+    a fixed conversion table, characters in even positions are valued 0-9 or A-Z = 0-25, and the sum modulo 26
+    is the letter A-Z. Men use the day of birth 01-31, women add 40 (41-71).
+    """
+
+    # Omocodia letters (L M N P Q R S T U V stand for 0-9) may replace the digits in the seven numeric positions.
+    _PATTERN = re.compile(r"^[A-Z]{6}[\dL-NP-V]{2}[A-EHLMPR-T][\dL-NP-V]{2}[A-Z][\dL-NP-V]{3}[A-Z]$")
+    _OMOCODIA_DIGITS = str.maketrans("LMNPQRSTUV", "0123456789")
+    # Month letters A B C D E H L M P R S T = January...December and the longest each month can be.
+    _DAYS_IN_MONTH: ClassVar[dict[str, int]] = dict(
+        zip("ABCDEHLMPRST", (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31), strict=True)
+    )
+    _ODD_VALUES = (1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23)
+
+    @classmethod
+    def _odd_value(cls, char: str) -> int:
+        return cls._ODD_VALUES[int(char) if char.isdigit() else ord(char) - ord("A")]
 
     def validate(self, document_id: str) -> bool:
         if not document_id or not isinstance(document_id, str):
             return False
-        clean = document_id.strip().upper()
-        return bool(self._PATTERN.match(clean))
+        clean = re.sub(r"[\s-]", "", document_id).upper()
+        if not self._PATTERN.match(clean):
+            return False
+        day_text = clean[9:11].translate(self._OMOCODIA_DIGITS)
+        day = int(day_text)
+        if not (1 <= day <= 31 or 41 <= day <= 71):
+            return False
+        if day > 40:
+            day -= 40
+        if day > self._DAYS_IN_MONTH[clean[8]]:
+            return False
+        total = 0
+        for index, char in enumerate(clean[:15]):
+            if index % 2 == 0:
+                total += self._odd_value(char)
+            else:
+                total += int(char) if char.isdigit() else ord(char) - ord("A")
+        return clean[15] == chr(ord("A") + total % 26)
 
 
 class NINOValidator(IDocumentValidator):
     """UK National Insurance Number (NINO) format validation."""
 
     _PATTERN = re.compile(
-        r"^(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z]{2}\s*\d{2}\s*\d{2}\s*\d{2}\s*[A-D]$", re.IGNORECASE
+        r"^(?!BG|GB|KN|NK|NT|TN|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][ -]?\d{2}[ -]?\d{2}[ -]?\d{2}[ -]?[A-D]$",
+        re.IGNORECASE,
     )
 
     def validate(self, document_id: str) -> bool:
