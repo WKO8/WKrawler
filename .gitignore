@@ -1,4 +1,5 @@
 .venv/
+.venv-compare/
 __pycache__/
 *.pyc
 *.pyo
