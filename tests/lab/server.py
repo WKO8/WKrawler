@@ -24,8 +24,8 @@ class LabCorpusHTTPHandler(http.server.SimpleHTTPRequestHandler):
             data = {
                 "email": "spa.analyst@cyberonelab.org",
                 "email_secondary": "suporte.tecnico@cyberonelab.org",
-                "doge_wallet": "D6g1Gq8p9A7s5D3f2G1h9J9k8L7z6X5c4V",
-                "xrp_wallet": "rEb8TK3gBgk5auZyybMfgdH2rN2HSZyUys",
+                "doge_wallet": "DH6yXa5UhbAcQMrZn4dnDv73KXduf6NsbT",
+                "xrp_wallet": "rNJ6o5RB1JZMj6FXCn8Th6QNB1TDEjGsNq",
                 "username": "@spa_dynamic_bot",
                 "next_link": "/static_subpage.html",
             }

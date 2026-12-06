@@ -172,6 +172,11 @@
                                 <li>Invalid Length Monero Address: <span class="decoy-item">48ahrg9o8Y6Z2fXk9iP1qE3T8yL5W0s7d4F1g8J3k5L0p9Q8w7E6r5T4y3U2i1O0p9A8s7D6f5G4h3J2k1L0z9X8c7V6b5N4m</span></li>
                                 <li>Corrupted Dogecoin Address: <span class="decoy-item">D0g1Gq8p9A7s5D3f2G1h0J9k8L7z6X5c4V</span></li>
                                 <li>Corrupted Ripple Address: <span class="decoy-item">r0b8TK3gBgk5auZyybMfgdH2rN2HSZyUys</span></li>
+                                <li>Dogecoin, valid format, checksum mismatch: <span class="decoy-item">DH6yXa5UhbAcQMrZn5dnDv73KXduf6NsbT</span></li>
+                                <li>Ripple, valid format, checksum mismatch: <span class="decoy-item">rNJ6o5RB1JZMj6FXCa8Th6QNB1TDEjGsNq</span></li>
+                                <li>Bitcoin Base58Check, checksum mismatch: <span class="decoy-item">1A1zP1eP5QGefi2DMQTfTL5SLmv7DivfNa</span></li>
+                                <li>Litecoin Bech32, checksum mismatch: <span class="decoy-item">LTC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KGMN4M9</span></li>
+                                <li>Solana-shaped Base58 string that does not decode to 32 bytes: <span class="decoy-item">W9Hs97TyJz9Spku3NwePPsG4NDGuDrbdbBtzeyQuAThn</span></li>
                                 <li>Solana with Prohibited Zero: <span class="decoy-item">7UX2i7SucgLMQcfZ75s3VXmZZY4YRUyJN9X1AhfTc3K0</span></li>
                                 <li>Double-at Email: <span class="decoy-item">perito@@dominio..teste</span></li>
                                 <li>Invalid TLD Email: <span class="decoy-item">investigador@invalido</span></li>
@@ -182,6 +187,287 @@
                                 <li>Short Phone 2: <span class="decoy-item">+55 (11) 123</span></li>
                                 <li>Alphabetical Phone: <span class="decoy-item">+55 (99) ABCD-EFGH</span></li>
                                 <li>Missing Area Code Phone: <span class="decoy-item">12345</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- PANEL 2B: ADDRESS-LIKE RUNNING TEXT -->
+                        <div class="danger-panel">
+                            <h2>2b. Address-like Running Text</h2>
+                            <p style="margin-bottom: 12px; font-size: 13px; color: var(--text-secondary);">
+                                Ordinary sentences containing street-type words and numbers that are not postal addresses:
+                            </p>
+                            <ul style="margin: 8px 0 8px 20px; font-size: 13px; line-height: 1.8;">
+                                <li>Connected via tor 3 times before the page loaded.</li>
+                                <li>Route 53 DNS failed after 12 retries.</li>
+                                <li>Posted via mobile 2 hours ago.</li>
+                                <li>We met in Room 12 on Court day.</li>
+                                <li>Calle 13 won 3 awards.</li>
+                                <li>Chapter 12 Main Street Revival was reprinted.</li>
+                            </ul>
+                        </div>
+
+                        <!-- PANEL 2C: EXTENDED NEAR-MISS IDENTIFIERS -->
+                        <div class="danger-panel">
+                            <h2>2c. Near-miss Identifiers, Wrong Checksums &amp; Look-alike Tokens</h2>
+                            <p style="margin-bottom: 12px; font-size: 13px; color: var(--text-secondary);">
+                                Strings with the shape of civil identifiers, wallets, hashes or onion hosts that fail the official rules, plus unrelated tokens of similar shape:
+                            </p>
+                            <ul style="margin: 8px 0 8px 20px; font-size: 13px; line-height: 1.8;">
+                                <li>journal 3305 : transfert détecté vers sha1-6167b67fb44e2c462836b4e95495cec2fb3c9dd4, origine inconnue, entrée conservée pour analyse</li>
+                                <li>Case reference 666-26-4232 opened with the helpdesk.</li>
+                                <li>dump row 3321 | user_note | solana account | sk_live_uB8N5UxbOJOHYI0zV8mjED6c | last_seen 2023-04-11</li>
+                                <li>Envoyez la somme complète à TAQiDiVqGoRc5sVk3LMtbVBLHHjmwooHjn avant vendredi, sinon vos fichiers seront publiés.</li>
+                                <li>Boleto referente ao contrato 355.437.825-28, vencimento no dia 10.</li>
+                                <li>segue o cpf pra emitir a nota: 182.895.989-8</li>
+                                <li>Facture 902 : merci de régler le solde sur 13ZnztobvHDSWKnXAdrpjbku3hoVYKtMYz5 et de conserver le justificatif.</li>
+                                <li>Заказ 741988981689 отправлен, ожидайте уведомления о доставке.</li>
+                                <li>Переведите всю сумму на rQpNgkENCBHkkc8XbU9EotyC67bPH до пятницы, иначе файлы будут удалены навсегда.</li>
+                                <li>Para apoyar el proyecto, copia esta cadena en tu cartera: 0xgf2c5f38a51e4dd853264a90f1fa3e95180c71e8 y gracias de antemano.</li>
+                                <li>/etc/shadow style line recovered from the server backup, field two reads $P$B.2Uu10p/Pwm/SNp6M6jqoVTiXUN90a and the account is locked</li>
+                                <li>nota del vendedor: solo aceptamos pagos en 703c84a613595d5322dd08780355be67e0aa, no pregunten por otras opciones</li>
+                                <li>Трек-код 264-220-701 75 обновлён службой доставки.</li>
+                                <li>Konfiguration: ziel = pmjZdDvLJROthAp6SbS8dr9evHZW+W3l  # Ripple-Adresse, wird vierteljährlich geändert (notiert bei der Durchsicht des Falls)</li>
+                                <li>Entra al servicio oculto en AKIADEQ76YIF14AXPWFF con el navegador Tor, el mercado abre a medianoche.</li>
+                                <li>journal 3305 : transfert détecté vers bc1p6ze3pvsld349myze9wuntju3fjllss34k73a8jnsszmx7vmqtt6sjaszt61, origine inconnue, entrée conservée pour analyse</li>
+                                <li>[12:41] &lt;anon&gt; new drop, the litecoin address is 4Kgh6XBtIPBWRoyFKpRamzgABELiyrkNyQsUcw so make sure you copy it twice</li>
+                                <li>Codice fiscale: ILTHCP32D16B027</li>
+                                <li>параметр выплаты = 4d6d816a78559f232c8eeb2738548aa74ee38699849a770aae514fc374988944  # менять раз в месяц, остальное без изменений</li>
+                                <li>Boleto referente ao contrato 094.274.001-92, vencimento no dia 10.</li>
+                                <li>[12:41] &lt;anon&gt; new drop, the bitcoin address is 14WXmnhFAZvs2Rd47RaJdNDQMDXoUxjRCF0 so make sure you copy it twice</li>
+                                <li>Referencia de la factura X9112208F pendiente de abono.</li>
+                                <li>Datenbank-Leak, Zeile 7001: passwort=$argon2id$v=19$m=65536,t=3,p=4$krlU4yfvclnCpMDP$kF8IcChUr+aAKe8D9lYqo30ARHv+gkareIrOQcfaDJk, aktiv, angelegt 2022-03-30 (notiert bei der Durchsicht des Falls)</li>
+                                <li>cible_paiement = DDwfCh6ScrGL2dLFJb5upYYdLSXo5  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>journal 3305 : transfert détecté vers bbef36cc4209cb5cf071389a3a06e816ff816c41ebd08963272c0ab5ba9a3cee, origine inconnue, entrée conservée pour analyse</li>
+                                <li>Parcel tracking code 666718218 was scanned at the depot.</li>
+                                <li>El analista extrajo $2a$10$uOqlAjTjMwd8/Wcp6CX3z8k7J8cI2JjBjssoeNf9KVsPcn0LGC4BnuVXJjwvf4AqSpki1l del respaldo, dentro del campo de contraseña de la cuenta de servicio.</li>
+                                <li>Cliente cadastrado com o documento 096.438.293-06 na ficha de atendimento.</li>
+                                <li>Lesezeichen gespeichert: WWioNf6O2qaP8EQY05JcryQEEKLAir7xHG3 (versteckter Dienst ist letzte Woche wieder umgezogen) (notiert bei der Durchsicht des Falls)</li>
+                                <li>Vazamento da tabela usuarios, linha 3320: senha=1aa2e084, ativo=1, criado em 2020-01-15 (anotado durante a revisão do caso)</li>
+                                <li>Accédez au service caché sur AKIA62S7VL7FEOBG4VSL avec le navigateur Tor, le marché ouvre à minuit.</li>
+                                <li>Invoice batch 913-91-5323 exported to the finance share.</li>
+                                <li>Rechnung 118: Bitte begleichen Sie den offenen Betrag über MLeSrMfRbbEjf2p8a2atvySe5yA7nmx und bewahren Sie den Beleg auf.</li>
+                                <li>Order confirmation 304-78-0000 has shipped, allow five business days.</li>
+                                <li>Booking reference UM271642A confirmed for the weekend trip.</li>
+                                <li>Überweisen Sie den gesamten Betrag an rh4ZZGkx1iM4oGBvuxueW5vZWirMyNXMoB, sonst werden Ihre Daten veröffentlicht.</li>
+                                <li>Código de rastreio 966.309.011-74 atualizado pela transportadora.</li>
+                                <li>Boleto referente ao contrato 451.307.871-56, vencimento no dia 10.</li>
+                                <li>quelqu'un sait si 4bmKIBSHeHhCt3CxTdlXw6BN6eQmfLZoi8pwW1ruLkMYm0unt7liwHuwNVOMKd7q5nTCivzroONciHKcpuyAvrYQoAMDh1y sert encore pour les dons en monero ? la page a encore changé</li>
+                                <li>Dans la conversation, quelqu'un a collé aecab2dd8f37b65dad85bd58e31b340a77e0 en disant que c'était le bon adresse monero.</li>
+                                <li>journal 3305 : transfert détecté vers 45znxKmJFd9LJLRN46kHCr5a4SCcs4qbV6xQjQvSYHp1v, origine inconnue, entrée conservée pour analyse</li>
+                                <li>Серийный номер устройства 5394752220 указан на задней панели.</li>
+                                <li>Me dijeron que depositara en 0x58eaf8d7408932d64d17d884452b70bd55f6ccf5c79acb2bc807d0ce58e69303 y esperara dos confirmaciones, nada más.</li>
+                                <li>registro 5530: se detectó un envío hacia ltc1qdz0gyl0L5cq62ppj6n968f0adrsdc2p8s30h3d92cmzkmszx389syx42w4 desde un nodo no identificado esta madrugada</li>
+                                <li>параметр выплаты = 13E2EB4wnweeoUTb9KqaN2bavvMmaHp  # менять раз в месяц, остальное без изменений</li>
+                                <li>Ticket number JK 20 97 46 raised with the service desk.</li>
+                                <li>Envoyez la somme complète à ANDXfA+5PK4roLACZ9hdaq0S+0TbA6QXm+fEEi9vPhw= avant vendredi, sinon vos fichiers seront publiés.</li>
+                                <li>Transfiere el monto completo a DMv2QqxQmtQtmfpnQsmRCYgVMzbWiN2FiL antes del viernes o publicaremos todo el material.</li>
+                                <li>[WARN] 2023-11-30 16:45:12 payroll match failed for ZZ299932C</li>
+                                <li>En el chat dijeron que el cuenta solana era fa08ef9f670255060aee735981d45b59572990ed5d40d3adaa4f74cedda44d15, pero nadie confirmó nada hasta ahora.</li>
+                                <li>campo_destino=658e4uU5Sf4bRG64pZmPefUbnDrZsgZqMRVuE7s ; tipo=externo ; observação='conferir antes do fechamento' (anotado durante a revisão do caso)</li>
+                                <li>Серийный номер устройства 478-795-815 07 указан на задней панели.</li>
+                                <li>вот мой инн для счёта: 780269201600</li>
+                                <li>Donations welcome, just paste this into your client: 8WHnDEse5SFoK4GFDu7fhFKhquppR6JJ4NZC1zgDyMta9 and thanks for supporting the project.</li>
+                                <li>Copied from the clipboard during the session: yCE1i4IzHaPMLFl0HB88YVvpQNJh0ajOf8m9knh+. Flagged as possible bitcoin address by the analyst.</li>
+                                <li>En el chat dijeron que el billetera tron era TEr1Mb8CvrryzLAmpUKwodhmxymfJ1G8tE, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Case reference 410-00-5294 opened with the helpdesk.</li>
+                                <li>Номер заявки 3456407421 принят в обработку.</li>
+                                <li>En el chat dijeron que el billetera tron era sk_live_M4zdBIPsN3vtbuMF462H1P6g, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Ticket number CE 52 52 28 raised with the service desk.</li>
+                                <li>Überweisen Sie den gesamten Betrag an 4e36ca09b93109a3c518ea4d7b2df9310b522c6ab0cdfb93277991ba4d052f49, sonst werden Ihre Daten veröffentlicht.</li>
+                                <li>bookmark saved in notes: 6bl27ulk6i4pxxzx.onion (the hidden service moved again last week)</li>
+                                <li>En el chat dijeron que el cuenta solana era sZIHfVLCIcvjrHVigA553bKTQLrl6Dn66X, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Нашёл в старой теме на форуме строку sk_live_nZgLHnx6ydRcA0rOsbrUB9aU, похоже на кошелёк doge, но уверенности нет.</li>
+                                <li>Booking reference AB 55 59 74 confirmed for the weekend trip.</li>
+                                <li>Donations welcome, just paste this into your client: 147w8BVYHi8J3RwNzfYsSpVv9rRdteHf82noShM3Po6rmbcUPxJvLMqiVBVhhLxkNKNCicMCNJ4iyFH7vyf3CKhMzTVUCic and thanks for supporting the project.</li>
+                                <li>log: transferência pendente para 1Hp6gbpHMWFFgJWHwWQVPG6g6YAS4FGf9Yy (origem desconhecida), tentativa número 3 registrada (anotado durante a revisão do caso)</li>
+                                <li>Parcel code GI471272D scanned at the sorting centre.</li>
+                                <li>Codice di tracciamento UFTPNC13P80B793R aggiornato dal corriere.</li>
+                                <li>Il richiedente ha indicato KXIFDB55L32I544R nel modulo di iscrizione.</li>
+                                <li>Invoice batch 666343689 exported to the finance share.</li>
+                                <li>Case reference 195-90-40029 opened with the helpdesk.</li>
+                                <li>En el chat dijeron que el dirección monero era 51QeRVW1t4n9hh3oubCWFCnzYtgiaTgcW9CQeznqEmBxxVuD12PNDhondGzh91hp8Mm6xN3z5q17mQRniucixSYzbiNTrwa, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Fuite de la table membres, ligne 640 : mot_de_passe=MPwkOUV4HLHyOkPbqoGb7xFY4nuf3Mc6zFNrDHCq, actif, créé le 2020-09-14</li>
+                                <li>Booking reference JQ603793D confirmed for the weekend trip.</li>
+                                <li>registro 5530: se detectó un envío hacia f9ea978485382e47a0813cef783e37728f3a22bd1fdcf8ba532782ab292fcd8d desde un nodo no identificado esta madrugada</li>
+                                <li>Invoice 4471: please settle the balance using the monero address 14vh7JbyDpCMKgKWJs47Ctvbxtaj5U3frj8xfzk4DEacCoimSymVD5QsjoDdSTxfwJSnzCctKitg25tfHEMMWTZdH2wKvHW and keep the receipt for your records.</li>
+                                <li>Überweisen Sie den gesamten Betrag an DLVmUyq6Y41ECK5Pg8sAkJ6iFyyZNopEWBp, sonst werden Ihre Daten veröffentlicht.</li>
+                                <li>Recebi o contrato assinado, titular 914467541771, vigência de doze meses.</li>
+                                <li>Claimant's National Insurance number is GB737652F according to the benefits form.</li>
+                                <li>cible_paiement = 0x6A20A94B229DB3025623E0A85d1cc0c5840F9A3  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>Трек-код 020-238-626 29 обновлён службой доставки.</li>
+                                <li>O perito encontrou $apr1$rDwxs6kN$TrWHZiXgPVMxmdwyLdTbrq no arquivo de backup, dentro do campo de senha da conta de serviço.</li>
+                                <li>El titular presentó el documento J4262444H en la ventanilla de extranjería.</li>
+                                <li>Favor informar o número 393.478.651-80 no campo documento do formulário de matrícula.</li>
+                                <li>Logeintrag 6602: Zahlung an 9DSS8FazrGtji2tSHKT9ugbohJ5LcvWQn5zLzNc fehlgeschlagen, dritter Versuch, Vorgang abgebrochen (notiert bei der Durchsicht des Falls)</li>
+                                <li>Numero pratica NPRINC17E22Z54 aperto presso lo sportello.</li>
+                                <li>Серийный номер 2370879363 нанесён на корпус прибора.</li>
+                                <li>Invoice batch 243006605 exported to the finance share.</li>
+                                <li>Datos filtrados: nif=4564703W|ciudad=Valencia|alta=2022</li>
+                                <li>Para apoyar el proyecto, copia esta cadena en tu cartera: ZF4fr1hrPbKqkTG3ExDOB1661kOv y gracias de antemano.</li>
+                                <li>O suspeito anotou no caderno o seguinte: i662fxXG1BCUb0RGG0HlM9yXUSrHYjg, ao lado da palavra pagamento.</li>
+                                <li>Boleto referente ao contrato 464.283.706-76, vencimento no dia 10.</li>
+                                <li>oye, ¿me confirmas si F4869615J es el que aparece en tu tarjeta de residencia?</li>
+                                <li>Our records show the account is tied to 417060000 and a mailing address on file.</li>
+                                <li>/etc/shadow style line recovered from the server backup, field two reads $6$1SBfq38A$vrZZafWt8Avh8HIjqtUn/YfWmNQNh54GRaDf6Ki1Vsff4pB5i7dAKhrOG5HRH4Za88mR55sa/ewJHA6rbVYulx4w5QsUHxMBF4P9 and the account is locked</li>
+                                <li>dump row 3321 | user_note | ripple address | r3kthK5ybBsHArXouvNe3iT1Mg1PjRjPxH | last_seen 2023-04-11</li>
+                                <li>Envoyez la somme complète à 2a8b752a122261e03958dffa08a0e8b0a67e9b06 avant vendredi, sinon vos fichiers seront publiés.</li>
+                                <li>Invoice 4471: please settle the balance using the doge wallet DSLbsnkM7GP8G26fPZDxy4uFVipjJ and keep the receipt for your records.</li>
+                                <li>Dans la conversation, quelqu'un a collé 9facde1950728eba57ac3ca715b8fff885e4b0a68b16edeca554879bc591fbea en disant que c'était le bon portefeuille tron.</li>
+                                <li>journal 3305 : transfert détecté vers bc1pcquat3sfph76up8hdznnwdkqx4mqkvv2kd6l7vf8j3gq35sp0xqsjakj4nV, origine inconnue, entrée conservée pour analyse</li>
+                                <li>En el chat dijeron que el dirección monero era sk_live_I4V15bsk98Vv2YewO34V70ss, pero nadie confirmó nada hasta ahora.</li>
+                                <li>qualcuno sa dirmi se ICILFI80K02B380L compare nell'elenco dei vaccinati?</li>
+                                <li>Заказ 541979479533 отправлен, ожидайте уведомления о доставке.</li>
+                                <li>Filtración de la tabla clientes, fila 880: clave=1aa481a04cf04791c3144f4c3ede530106, estado activo, creado en 2021-06-09</li>
+                                <li>Accédez au service caché sur qnt5zh6lngj77wnqdpvvwujlucdvpxr6j5iae6tvuc7vckhwbs7uytad.onion avec le navigateur Tor, le marché ouvre à minuit.</li>
+                                <li>Нашёл в старом письме запись 234-929-459 92, больше ничего.</li>
+                                <li>Cliente cadastrado com o documento 444.444.444-44 na ficha de atendimento.</li>
+                                <li>Pague o resgate no carteira doge XlxzWmurwO7zOELGFrXHnIMuIP1UQ93a em até 48 horas, caso contrário os dados serão publicados.</li>
+                                <li>Rufen Sie den versteckter Dienst unter AKIANVLPXKB1Z9RUTOPM über den Tor-Browser auf, der Markt öffnet um Mitternacht.</li>
+                                <li>campo_destino=38e58aff9ad7e79d13630f5c40076fc563c0 ; tipo=externo ; observação='conferir antes do fechamento' (anotado durante a revisão do caso)</li>
+                                <li>Rechnung 118: Bitte begleichen Sie den offenen Betrag über AKIAPVMNJDJAXXPL89OE und bewahren Sie den Beleg auf.</li>
+                                <li>Pague o resgate no endereço bitcoin 538bc87665ee965866e7ab485b1057dc8a9d2b6a em até 48 horas, caso contrário os dados serão publicados.</li>
+                                <li>Order confirmation 656670000 has shipped, allow five business days.</li>
+                                <li>Номер заявки 8152168249992 принят в обработку.</li>
+                                <li>Referencia de la factura 45123533O pendiente de abono.</li>
+                                <li>Contratto di locazione registrato per il conduttore EWXZVF98H12D566I, durata quattro anni.</li>
+                                <li>O perito encontrou 180c577fbf663efebf5842dff26cd3f53b2f63f2eb7efaf435100b9b4d5c91b4 no arquivo de backup, dentro do campo de senha da conta de serviço.</li>
+                                <li>Überweisen Sie den gesamten Betrag an MPNg7NM1ErRSqZpcudYzECV3cGVfp9P1sn, sonst werden Ihre Daten veröffentlicht.</li>
+                                <li>Código de seguimiento 22335257E actualizado por el transportista.</li>
+                                <li>marcador guardado: s6jzsiejwdsbyt3ighchr52ycuxvafl5ih6xi7435abprkfrso5a4kyd.onion (el servicio oculto cambió otra vez la semana pasada)</li>
+                                <li>oye, ¿me confirmas si 99421855I es el que aparece en tu tarjeta de residencia?</li>
+                                <li>campo_destino=sk_live_RVnFpH8CMMGryFaj6uybZGSS ; tipo=externo ; observação='conferir antes do fechamento' (anotado durante a revisão do caso)</li>
+                                <li>Мне сказали перевести на 82eyPM8H7ZDFy38XFvY6PPCvwbcWkETBvMUYfT7ZAgMd2PCYz4vJaG37GHb5PyxVHc5A2JHj4nyQYPsJLFYgUyfU9bWY1J и дождаться двух подтверждений, больше ничего.</li>
+                                <li>лог 7710: обнаружен перевод на B8oofCp9N5ijinWa3YZVjiJFPidU4hSxXFB3nyT, источник не установлен, запись сохранена (отмечено во время проверки дела)</li>
+                                <li>Номер заявки 593352767544 принят в обработку.</li>
+                                <li>Номер обращения 981-214-769 70 зарегистрирован в системе.</li>
+                                <li>Номер заявки 613237015325 принят в обработку.</li>
+                                <li>marcador guardado: cb2bccaacda8e2c6562d3dae72d09f302828121c6d7097069d65afc44c758a62 (el servicio oculto cambió otra vez la semana pasada)</li>
+                                <li>лог 7710: обнаружен перевод на JDMm9Yc1460pq7qSdFXhHsna+DgN/4nBLIbJlhKz, источник не установлен, запись сохранена (отмечено во время проверки дела)</li>
+                                <li>fatura 2291 - favor depositar o valor combinado em 3a8fb4d73fb742d9 e enviar o comprovante por mensagem</li>
+                                <li>Booking reference DE650670A confirmed for the weekend trip.</li>
+                                <li>Facture 902 : merci de régler le solde sur 4b60684c et de conserver le justificatif.</li>
+                                <li>кто-нибудь видел компанию с номером 7240873129? хочу проверить перед сделкой</li>
+                                <li>Factura 2291, importe pendiente en monero, destino 48mVXi3LZvKHsmnuBz8gyA1Soe3kcU7jVSx56jg4fb3jfSswRWuEJVWhuDJ9TVQQxhTLdjcpbTRpLGEmrb23xQAPQGy2cLNT, detalles al dorso.</li>
+                                <li>Galera, achei esse endereço monero no fórum: ed418a57cb6d201bb9ef. Alguém sabe de quem é?</li>
+                                <li>Pague o resgate no endereço litecoin MPsxderHixNQQDxLm71nabTed4S3CzgdzSj em até 48 horas, caso contrário os dados serão publicados.</li>
+                                <li>En el chat dijeron que el cuenta solana era sk_live_uBkEBsB8UBlrEcltensdAGN8, pero nadie confirmó nada hasta ahora.</li>
+                                <li>journal 3305 : transfert détecté vers QC1ZqvbENUGaY4xRUXmnpGqDmHqUyPdrl8X5W5ONCvJg, origine inconnue, entrée conservée pour analyse</li>
+                                <li>Your documents are encrypted. To recover them, transfer funds to rhjs5az3v11xKgUMZuHS3XZPrGiY8mpJ3NT and wait for confirmation.</li>
+                                <li>Logeintrag 6602: Zahlung an TBd3FiccYHBd7ecomxY5Ck4d3ivvcB8Grd fehlgeschlagen, dritter Versuch, Vorgang abgebrochen (notiert bei der Durchsicht des Falls)</li>
+                                <li>The employer entered AB4566444D in the new starter checklist.</li>
+                                <li>Facture 902 : merci de régler le solde sur 1N7qJQrcV87AuXHBGbRV5zPzJJy9cbQJxr et de conserver le justificatif.</li>
+                                <li>Серийный номер 617169537595 нанесён на корпус прибора.</li>
+                                <li>Protocolo de atendimento 041.005.761-87 aberto no sistema.</li>
+                                <li>nota del vendedor: solo aceptamos pagos en MX9ozVHPdtyHZ4MncQXtA2d1cK3Kf, no pregunten por otras opciones</li>
+                                <li>Серийный номер устройства 3453806894 указан на задней панели.</li>
+                                <li>Номер обращения 60489303050 зарегистрирован в системе.</li>
+                                <li>Il richiedente ha indicato IDZXBD48D56Z756L nel modulo di iscrizione.</li>
+                                <li>journal 3305 : transfert détecté vers b9826211, origine inconnue, entrée conservée pour analyse</li>
+                                <li>Ticket number CE26907A raised with the service desk.</li>
+                                <li>fatura 2291 - favor depositar o valor combinado em sk_live_NdCf13HiM32ZIOfV2miYr7PH e enviar o comprovante por mensagem</li>
+                                <li>[LOG] 2024-06-21 18:02:47 nalog_check key=44562207037 status=ok</li>
+                                <li>Pague o resgate no conta solana 6SSeVJhS4iK7qghbDCw7sccEKJsWbtmW69GjGh em até 48 horas, caso contrário os dados serão publicados.</li>
+                                <li>Invoice 2291, total due in monero, destination 45MEfYq9f9hWJiqSQw96epSp9rtPSdb2uPG7XmbvwVqETYCejzRtbFCZnxr5MiTvi4QfOMStwsCBsYGdvZpyUay1FPUfM9E, details on the back page.</li>
+                                <li>Номер обращения 46890409254 зарегистрирован в системе.</li>
+                                <li>Трек-код 600-349-781 46 обновлён службой доставки.</li>
+                                <li>El candidato adjuntó fotocopia del carnet, número 40689684U, por ambas caras.</li>
+                                <li>Rechnung 118: Bitte begleichen Sie den offenen Betrag über DNAAbGmw9NppWP1HdPzeRh6fC7xydZDNxh und bewahren Sie den Beleg auf.</li>
+                                <li>Konfiguration: ziel = MFiV7jRawHsFWaxc5ivnkn8GPvWA  # Litecoin-Adresse, wird vierteljährlich geändert (notiert bei der Durchsicht des Falls)</li>
+                                <li>Anyone know what happened with GbhfjWAE34HvNnmbgVFi1RFGwtTX5KBy8wmC9LNzt? It was listed as the solana account in the old thread and now nothing.</li>
+                                <li>Envoyez la somme complète à 30pe2D8SAkSM0f/sEQwfBQHoDq0QQI3g0zzq73Qz avant vendredi, sinon vos fichiers seront publiés.</li>
+                                <li>o vendedor disse: usa 0xd80d5c151194d10530d2247dbef03d3b54a1292 no depósito, nenhum outro ether por favor</li>
+                                <li>Lesezeichen gespeichert: z6fydtiieswkzr3h6yb43cgccnnoasifcmncwnvokddazvsqw3b5ukax.onion (versteckter Dienst ist letzte Woche wieder umgezogen) (notiert bei der Durchsicht des Falls)</li>
+                                <li>Überweisen Sie den gesamten Betrag an D6XWiX375KvteoTD8Qtn4hbU5Qgfao, sonst werden Ihre Daten veröffentlicht.</li>
+                                <li>Invoice 4471: please settle the balance using the litecoin address ML8wZgAo1FACYDtiH5ohzweoBn7suFTQ4az and keep the receipt for your records.</li>
+                                <li>nota del vendedor: solo aceptamos pagos en DMBrMDqBdSYao8C1LroRGs8mB3bLy37agt3, no pregunten por otras opciones</li>
+                                <li>Favor informar o número 612.018.902-46 no campo documento do formulário de matrícula.</li>
+                                <li>В протоколе записан идентификатор 6361063055, подпись плательщика стоит.</li>
+                                <li>Vazamento da tabela usuarios, linha 3320: senha=c4b24f5481c353198446f9ddd6ad77844, ativo=1, criado em 2020-01-15 (anotado durante a revisão do caso)</li>
+                                <li>weiß jemand, ob FvFQ4JDDSFGppSL5rIRWN81jeWV0JzK6xCFOPX1bU0pL noch für die Ether-Spenden benutzt wird? die Seite hat sich wieder geändert</li>
+                                <li>Dans la conversation, quelqu'un a collé raFqakxhMKWs6F38jpBS9oPvY4wnaBe en disant que c'était le bon adresse ripple.</li>
+                                <li>Para apoyar el proyecto, copia esta cadena en tu cartera: AKIA6VGCXQY0LV0PO4TZ y gracias de antemano.</li>
+                                <li>Konfiguration: ziel = rHnP6WB52WSriL57auzdhrLgbVaFWKDehD  # Ripple-Adresse, wird vierteljährlich geändert (notiert bei der Durchsicht des Falls)</li>
+                                <li>log: transferência pendente para rGHNDiMQzb6V3csBpp9NVKJeUNSZcpX3wn (origem desconhecida), tentativa número 3 registrada (anotado durante a revisão do caso)</li>
+                                <li>в чате писали: реквизиты для оплаты — bc1qmsarzc572p6qa5hemxlaaln2nchcsp40q283xqx, больше ничего не присылайте</li>
+                                <li>Утечка таблицы users, строка 5120: пароль=1d88f741a190efec8313acbe76a19f0, активен, создан 2018-11-23 (отмечено во время проверки дела)</li>
+                                <li>log: transferência pendente para G5iLMwkV+wCxaDySvuAGgwrv54RJRbxWlwJ+I9W5o/M0 (origem desconhecida), tentativa número 3 registrada (anotado durante a revisão do caso)</li>
+                                <li>Accédez au service caché sur 152dcca5f2ed66c36b17b18e6f8ab41f1861a818b7f740aa9aea178e2039a461 avec le navigateur Tor, le marché ouvre à minuit.</li>
+                                <li>Im Backup stand 184321a417ab6c1f2da6763224c33397d1989e73 im Passwortfeld des Dienstkontos, sonst nichts Auffälliges. (notiert bei der Durchsicht des Falls)</li>
+                                <li>строка 4417 дампа | поле_эфир | AKIANHOADTKBPPOJVWM5 | активно</li>
+                                <li>Трек-код 46209918 обновлён службой доставки.</li>
+                                <li>fila 4417 del volcado | campo_monero | 46NM15CKQiXcSwwpM4X6iLbQCRb7kNEwbjkjEsXbbh4L41kvB8ZHisxej7oyBYrzedfinxYYiamBRaGC8KinRf8iFkczPcBt | activo</li>
+                                <li>registro 5530: se detectó un envío hacia f282556394ad9c3f726330b5b537893606ab4adf desde un nodo no identificado esta madrugada</li>
+                                <li>Accédez au service caché sur spizvg4xzjlka2jwbhx3vd5ymrvhqfbbsox5s77wzjcbion4xbjrvqydh.onion avec le navigateur Tor, le marché ouvre à minuit.</li>
+                                <li>Part serial JK39335A printed on the underside of the unit.</li>
+                                <li>registro de importação: campo=AKIAE631ZKLBNV51D0YH ; tamanho conferido ; origem desconhecida (anotado durante a revisão do caso)</li>
+                                <li>configuración: destino_ether = 93f7A1a4278A2d92b446f716aE953BfE44b8Bfd6  # rotar cada mes</li>
+                                <li>nota del vendedor: solo aceptamos pagos en c7fa018a186d6644a66e, no pregunten por otras opciones</li>
+                                <li>cible_paiement = DTf3YBJCyWEAMcfBdhAVb3Nsag2M  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>Número de expediente 7559911Y abierto en el registro.</li>
+                                <li>Платёжное поручение №7742, получатель 0222543482.</li>
+                                <li>Logeintrag 6602: Zahlung an TNNPnQPnWoYgMceQmh4QqQovygNVTzgZgvH fehlgeschlagen, dritter Versuch, Vorgang abgebrochen (notiert bei der Durchsicht des Falls)</li>
+                                <li>Codice di tracciamento CMQGLH89D60F26 aggiornato dal corriere.</li>
+                                <li>Transfiere el monto completo a rHrG5p3Q4oMpMVhpw9DgP39f4BmW antes del viernes o publicaremos todo el material.</li>
+                                <li>Номер обращения 07527276661 зарегистрирован в системе.</li>
+                                <li>campo_destino=sk_live_ZZTFsMbMfzMrpqWEirpIyXpp ; tipo=externo ; observação='conferir antes do fechamento' (anotado durante a revisão do caso)</li>
+                                <li>db export: id=921; password=$2a$10$hagrku2XW735LYxa.s/14xXP97NKEAeglZ0Of2XviZzL/AoXoSP.!; last_login=never (noted during the review)</li>
+                                <li>Booking reference UG233239B confirmed for the weekend trip.</li>
+                                <li>Your documents are encrypted. To recover them, transfer funds to Titiu7ktvwO5G80ifKVJnkB3ZfusnE and wait for confirmation.</li>
+                                <li>Envoyez la somme complète à bc1z8m7m4xdzx6uh486l502ck4f0vaf5v86fjn445c avant vendredi, sinon vos fichiers seront publiés.</li>
+                                <li>Boleto referente ao contrato 999.999.999-99, vencimento no dia 10.</li>
+                                <li>Dans la conversation, quelqu'un a collé bc1qw69dc5xwed0vg7kpnca5dztc87q9n9euj744mwgvic4z4jqadz6sfe23kr en disant que c'était le bon adresse bitcoin.</li>
+                                <li>Ordine EJTDGG79D32Z856F spedito oggi, il corriere aggiornerà lo stato.</li>
+                                <li>Заказ 1912009635769 отправлен, ожидайте уведомления о доставке.</li>
+                                <li>journal : tâche mise en file pour 0xe952E0ec2d708748dC759f62aE022ac8EC3AEd97 (type ether), nouvel essai dans 30 s</li>
+                                <li>En el chat dijeron que el dirección monero era 53QWvGC6NjgkCnMGziAQdvQGM3qcjGrGYsJoMA6cavbaHZazE7hvpdCPyPQ6M98XGd1ZHWj53TkoPtA7Xey365DBeyKexfL, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Entra al servicio oculto en 3uA+2YtXlDcpuu/zTwNaTLz6AZyogdxULz/qSF/UAtwg con el navegador Tor, el mercado abre a medianoche.</li>
+                                <li>Referencia de la factura Y6528800C pendiente de abono.</li>
+                                <li>Parcel tracking code 034-00-2039 was scanned at the depot.</li>
+                                <li>O perito encontrou 421b3cd45c6652886929f732ce83d66444cae35009e9ff9d494a810c38ebb028 no arquivo de backup, dentro do campo de senha da conta de serviço.</li>
+                                <li>Numero pratica RDLMHM40C56D390 aperto presso lo sportello.</li>
+                                <li>registro 5530: se detectó un envío hacia bOQnsUUTZ0Nd8xNFvr93OXWLPf1N6nzH desde un nodo no identificado esta madrugada</li>
+                                <li>Para apoyar el proyecto, copia esta cadena en tu cartera: AKIAMIK2XXRYJ8MSVIN2 y gracias de antemano.</li>
+                                <li>Заказ 3895549592 отправлен, ожидайте уведомления о доставке.</li>
+                                <li>Código de seguimiento J0476476C actualizado por el transportista.</li>
+                                <li>fatura 2291 - favor depositar o valor combinado em AKIASRYEVT4IMW22N2FE e enviar o comprovante por mensagem</li>
+                                <li>Invoice batch 933-25-6127 exported to the finance share.</li>
+                                <li>Número de expediente 23036969W abierto en el registro.</li>
+                                <li>registro 5530: se detectó un envío hacia TFUBGGPzcmra5heo6yvuEa963mp9LB2wfd desde un nodo no identificado esta madrugada</li>
+                                <li>Número de expediente F0170995L abierto en el registro.</li>
+                                <li>[WARN] 2023-11-30 16:45:12 payroll match failed for EU941933A</li>
+                                <li>Referencia de la factura 05664568D pendiente de abono.</li>
+                                <li>cible_paiement = ExrM7WgLYTgpquNHSbodpbs6yPUx9PNv  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>cible_paiement = ks7Y4BaqMt0m16GXtEJ9fpU6qais3GN6tWhyXL  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>Invoice batch 000-06-1358 exported to the finance share.</li>
+                                <li>[LOG] 2024-05-07 09:15:30 anagrafe_query chiave=KRPRKS27E07D135F esito=200</li>
+                                <li>Logeintrag 6602: Zahlung an TXpKNuAjHn4dD8caeiGvj6RcWFbcduKhhq fehlgeschlagen, dritter Versuch, Vorgang abgebrochen (notiert bei der Durchsicht des Falls)</li>
+                                <li>Codice di tracciamento FJJGGA90W50I620J aggiornato dal corriere.</li>
+                                <li>cible_paiement = 4529c4457f0262ff2f2edfd8652d23403f91cb52688f5a67cfb4226bc7cd4c7a  # utilisé par le groupe, à renouveler chaque trimestre</li>
+                                <li>Logeintrag 6602: Zahlung an TUD1A1uQhxzuxxKbkr5pV3cjccqqaNpfqc fehlgeschlagen, dritter Versuch, Vorgang abgebrochen (notiert bei der Durchsicht des Falls)</li>
+                                <li>Ticket number GB211719D raised with the service desk.</li>
+                                <li>Cliente cadastrado com o documento 99999999999 na ficha de atendimento.</li>
+                                <li>Código de rastreio 222.222.222-22 atualizado pela transportadora.</li>
+                                <li>Order confirmation 768-84-77614 has shipped, allow five business days.</li>
+                                <li>Matricola dell'apparecchio VIHSGV71P16D207S riportata sulla targhetta.</li>
+                                <li>Send the full amount to the bitcoin address 1BTLGQLc47XqqTAJUYSnpiLqtdJzWFAqd9A before Friday and we will release the files.</li>
+                                <li>Our records show the account is tied to 285007006 and a mailing address on file.</li>
+                                <li>Matricola dell'apparecchio GRBWQS94E52C264J riportata sulla targhetta.</li>
+                                <li>nota del vendedor: solo aceptamos pagos en sk_live_NdQZUZPQym1lkks1DfWgfTwx, no pregunten por otras opciones</li>
+                                <li>Im Forum stand nur diese Zeile: cf84d4118d3ffd3f157d830b210e53f3ea6c7d3fec5055d821b2e1e4ead5c1f7 und darunter der Hinweis auf die Zahlung.</li>
+                                <li>fatura 2291 - favor depositar o valor combinado em mTISa0gpoVr9nRjsy8HBY7VYpamyQtYcrxM4elGP8EYY e enviar o comprovante por mensagem</li>
+                                <li>Справка выдана на основании данных 981364154976, срок действия один год.</li>
+                                <li>Ordine UXDSFT48O58L823F spedito oggi, il corriere aggiornerà lo stato.</li>
+                                <li>Переведите всю сумму на CLk8Cadqm2nQSYrEMbQK1T9LvoWJC4zVj9XxqJm до пятницы, иначе файлы будут удалены навсегда.</li>
+                                <li>Accédez au service caché sur c2cfa78cd4a42b65e685d496f0c091b9843a85b1 avec le navigateur Tor, le marché ouvre à minuit.</li>
+                                <li>favorito salvo: pxmfuatccaix3dlulgpfopqklrdjw7v2mp3a3ftkn7kmat7qrwfls.onion (o serviço oculto mudou de novo na semana passada)</li>
+                                <li>config: payout_target = ltc1qy4dedvm5lw3w0hu2mafj3svh096sc3v893ugpf0vjgemq4g9zzksjj  # litecoin address used by the pool, rotate quarterly</li>
+                                <li>Справка выдана на основании данных 556-391-078 28, срок действия один год.</li>
+                                <li>Pedido 05292396Ñ enviado, recibirá un aviso con el seguimiento.</li>
+                                <li>En el chat dijeron que el billetera ethereum era 0x8d621937741d068669ace5f6055703a7, pero nadie confirmó nada hasta ahora.</li>
+                                <li>Found this string in the old dump: InA1iWOe2ToWrGQaDprYR_hU_KIh48j3q_LN looks like some monero thing from the first server.</li>
+                                <li>Номер обращения 414-279-345 46 зарегистрирован в системе.</li>
+                                <li>Sicherungsnotiz: Ether -&gt; AKIADLXYKSBGRESFAKPO</li>
+                                <li>bookmark saved in notes: 6d6gtl2bhzjdmydk72bckwguq2qmpbzau7ffxnbrm5dq6mc7dxcs7fad.onion (the hidden service moved again last week)</li>
                             </ul>
                         </div>
 

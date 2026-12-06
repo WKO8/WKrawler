@@ -1,6 +1,8 @@
 import asyncio
+import json
 import os
 import shutil
+import tempfile
 import sys
 import time
 from typing import Any
@@ -23,14 +25,43 @@ def get_current_process_memory_mb() -> float:
         return 0.0
 
 
+def _load_timing_medians(report_dir: str) -> dict[str, dict[str, float]] | None:
+    """Medianas de tempo/memória da medição isolada (timing/summary.json), se existir."""
+    path = os.path.join(report_dir, "timing", "summary.json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return {
+            eng: {k: v["median"] for k, v in data[eng]["metrics"].items()} | {"runs": data[eng]["runs"]}
+            for eng in ("native", "spa")
+        }
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def _class_observation(name: str, m: dict[str, Any]) -> str:
+    """Observação por classe calculada a partir das métricas observadas, sem texto fixo de resultado."""
+    p, r, fp = m["precision"], m["recall"], m["false_positives"]
+    if m["expected_count"] == 0:
+        return "Sem entidades esperadas no corpus"
+    if fp == 0 and r >= 0.999:
+        return "Sem falsos positivos nem negativos"
+    if fp == 0:
+        return f"Sem falsos positivos; revocação {r:.2f} ({m['false_negatives']} não capturado(s))"
+    if r >= 0.999:
+        return f"Revocação máxima; {fp} falso(s) positivo(s), P = {p:.2f}"
+    return f"Limitação: P = {p:.2f}, R = {r:.2f}, {fp} falso(s) positivo(s)"
+
+
 def _save_report(path: str, table: str) -> None:
     with open(path, "w", encoding="utf-8") as f:
-        f.write("# Tabela Comparativa de Benchmark Experimental: cURL Nativo vs. Playwright SPA\n")
         f.write(table)
 
 
 async def run_crawler_benchmark(
-    engine: str, base_url: str, case_id: str
+    engine: str, base_url: str, case_id: str, regex_only: bool = False
 ) -> tuple[dict[str, Any], str, float, float]:
     start_time = time.time()
     mem_before = get_current_process_memory_mb()
@@ -50,6 +81,8 @@ async def run_crawler_benchmark(
         agency="Laboratório CyberOne",
         tsa_url=None,  # Sem TSA remota durante o benchmark isolado
         capture_screenshot=False,
+        regex_only=regex_only,
+        key_dir=tempfile.mkdtemp(prefix="wkrawler-bench-keys-"),  # keep generated keys out of the user dir
     )
 
     case_root = crawler.case_paths["root"]
@@ -119,7 +152,24 @@ async def run_full_benchmark():
         n_ov = native_eval["overall_summary"]
         s_ov = spa_eval["overall_summary"]
 
-        speed_ratio = spa_time / max(native_time, 0.01)
+        report_dir = os.environ.get("WKRAWLER_REPORT_DIR", os.path.dirname(__file__))
+        tm = _load_timing_medians(report_dir)
+        if tm:
+            n_t, s_t = tm["native"]["t_total_s"], tm["spa"]["t_total_s"]
+            time_label = f"Tempo Total de Coleta (mediana de {tm['native']['runs']} execuções, com TSA)"
+            mem_label = "Pico de Memória da árvore de processos (PSS, mediana)"
+            n_m, s_m = tm["native"]["peak_pss_tree_mb"], tm["spa"]["peak_pss_tree_mb"]
+            mem_obs = (
+                f"Chromium e seus subprocessos; RSS da árvore: {tm['native']['peak_rss_tree_mb']:.0f} MB "
+                f"vs. {tm['spa']['peak_rss_tree_mb']:.0f} MB"
+            )
+        else:
+            n_t, s_t = native_time, spa_time
+            time_label = "Tempo Total de Coleta (execução única, sem TSA)"
+            mem_label = "Pico de RSS do processo Python (execução única)"
+            n_m, s_m = native_mem, spa_mem
+            mem_obs = "Não inclui o Chromium (subprocessos); ver medição isolada"
+        speed_ratio = s_t / max(n_t, 0.01)
         nat_pass = "Aprovado (100%)" if native_valid else "Falhou"
         spa_pass = "Aprovado (100%)" if spa_valid else "Falhou"
         doge_nat = native_eval["extraction_metrics"]["doge_wallets"]["captured_count"]
@@ -155,27 +205,32 @@ async def run_full_benchmark():
             ),
             (
                 f"| **Precisão Média ($P$)** | {n_ov['micro_precision']:.2f} | "
-                f"{s_ov['micro_precision']:.2f} | Validação matemática elimina falsos positivos |"
+                f"{s_ov['micro_precision']:.2f} | Micro-média sobre todas as classes |"
             ),
             (
                 f"| **Revocação Média ($R$)** | {n_ov['micro_recall']:.2f} | "
-                f"{s_ov['micro_recall']:.2f} | SPA possui maior revocação em páginas JS |"
+                f"{s_ov['micro_recall']:.2f} | Micro-média; diferença atribuída às entidades injetadas via JS |"
             ),
             (
                 f"| **$F_1$-Score Consolidado** | {n_ov['micro_f1_score']:.2f} | "
                 f"{s_ov['micro_f1_score']:.2f} | Eficácia global do extrator |"
             ),
             (
-                f"| **Tempo Total de Coleta** | {native_time:.2f} segundos | "
-                f"{spa_time:.2f} segundos | cURL é expressivamente mais rápido ({speed_ratio:.1f}x) |"
+                f"| **{time_label}** | {n_t:.2f} segundos | "
+                f"{s_t:.2f} segundos | cURL é {speed_ratio:.1f}x mais rápido; carimbo TSA: "
+                f"{tm['native']['t_tsa_s']:.2f} s e {tm['spa']['t_tsa_s']:.2f} s |"
+                if tm
+                else f"{s_t:.2f} segundos | cURL é {speed_ratio:.1f}x mais rápido |"
             ),
             (
-                f"| **Pico de Memória RAM (RSS)** | {native_mem:.1f} MB | "
-                f"{spa_mem:.1f} MB | Chromium headless consome mais recursos |"
+                f"| **{mem_label}** | {n_m:.1f} MB | "
+                f"{s_m:.1f} MB | {mem_obs} |"
             ),
             (
                 f"| **Taxa de Rejeição de Decoys** | {n_ov['decoy_rejection_rate_pct']}% | "
-                f"{s_ov['decoy_rejection_rate_pct']}% | 100% dos dados malformados rejeitados |"
+                f"{s_ov['decoy_rejection_rate_pct']}% | Decoys aceitos: {n_ov['accepted_decoys_count']}/"
+                f"{n_ov['total_decoys_tested']} (cURL) e {s_ov['accepted_decoys_count']}/"
+                f"{s_ov['total_decoys_tested']} (SPA) |"
             ),
             (
                 f"| **Auditoria ISO/IEC 27037** | {nat_pass} | {spa_pass} | "
@@ -201,15 +256,7 @@ async def run_full_benchmark():
         for k in sorted(n_metrics.keys()):
             m = n_metrics[k]
             if m["expected_count"] > 0 or m["captured_count"] > 0:
-                obs = "Validação matemática algorítmica ($FP=0$)"
-                if k == "names":
-                    obs = "Revocação máxima ($R=1.00$); FPs aceitáveis por polissemia (topônimos/conceitos)"
-                elif k == "addresses":
-                    obs = "Alta precisão e revocação multiparadigma"
-                elif k in ("doge_wallets", "xrp_wallets"):
-                    obs = "Entidade dinâmica recuperada no motor SPA"
-                elif k in ("emails", "phones", "usernames"):
-                    obs = "Filtro estruturado sem ruídos de sistema"
+                obs = _class_observation(k, m)
 
                 report_lines.append(
                     f"| **{k}** | {m['expected_count']} | {m['captured_count']} | "
@@ -217,6 +264,10 @@ async def run_full_benchmark():
                     f"{m['recall']:.2f} | {m['f1_score']:.2f} | {obs} |"
                 )
 
+        nm_m = n_metrics.get(
+            "names", {"precision": 0.0, "recall": 0.0, "false_positives": 0, "false_positive_items": []}
+        )
+        nm_fp = ", ".join(f"`{x}`" for x in nm_m.get("false_positive_items", [])) or "nenhum"
         report_lines.extend(
             [
                 "\n## Análise Crítica da Polissemia e Triagem Forense (*Human-in-the-Loop*)\n",
@@ -224,21 +275,16 @@ async def run_full_benchmark():
                 "extrator de nomes (baseado em dicionários e heurísticas, sem NLP) lida com vocabulário "
                 "aberto e polissêmico. A avaliação científica do WKrawler reflete fielmente essa "
                 "realidade:\n",
-                "1. **Validação Determinística Infalível ($P = 1.00$, $FP = 0$):** Para documentos civis e "
-                "criptoativos providos de regras formais de checksum (Módulo 11 de CPFs, regras da SSA para "
-                "SSNs, Módulo 23 de DNIs, somatórios de Codice Fiscale, INN, SNILS e alfabetos "
-                "Base58Check/Bech32), o descarte de dados forjados é absoluto, alcançando precisão "
-                "perfeita;\n",
-                "2. **Realidade Inevitável dos Falsos Positivos em Nomes ($P = 0.59$, $R = 1.00$):** Na "
-                "extração de nomes humanos a partir de texto desestruturado, afirmações de precisão de 100% "
-                "ou ausência total de ruído são metodologicamente falhas. O WKrawler priorizou a "
-                "**Revocação Máxima ($R = 1.00$)**, garantindo que 100% dos suspeitos reais sejam "
-                "identificados, aceitando 7 falsos positivos decorrentes de colisão léxica com antropônimos "
-                "válidos:\n",
-                "   - **Topônimos:** `São Paulo` (onde 'Paulo' é prenome latino) e `Hong Kong`;\n",
-                "   - **Vias Públicas:** `Calle Mayor` e `Via Roma`;\n",
-                "   - **Conceitos de Fórum e Infraestrutura:** `Tor Onion Mirror` (onde 'Tor' é prenome "
-                "escandinavo), `Spanish Civil` e `Deep Node`.\n",
+                f"1. **Efeito da validação determinística:** com checksum e regras formais, "
+                f"{n_ov['accepted_decoys_count']} de {n_ov['total_decoys_tested']} decoys foram aceitos "
+                f"(micro $P$ = {n_ov['micro_precision']:.2f}). Classes sem regra formal verificável "
+                "(endereços, nomes) não têm essa garantia e aparecem com precisão menor na tabela acima. "
+                "O comparativo com a extração só por expressões regulares está em "
+                "`baseline_regex_only.md`;\n",
+                f"2. **Falsos positivos em nomes ($P$ = {nm_m['precision']:.2f}, $R$ = {nm_m['recall']:.2f}):** "
+                "o extrator de nomes (dicionários e heurísticas, sem NLP) lida com vocabulário aberto e "
+                f"polissêmico. Foram {nm_m['false_positives']} falsos positivos, por colisão léxica com "
+                f"antropônimos válidos: {nm_fp}.\n",
                 "3. **Alinhamento com a Norma ABNT NBR ISO/IEC 27037:** Na persecução penal, um **Falso "
                 "Negativo** (ignorar o nome de um criminoso) destrói a investigação. Já um **Falso "
                 "Positivo** (uma cidade ou termo técnico conhecido) é trivialmente descartado pelo perito "
@@ -249,8 +295,17 @@ async def run_full_benchmark():
         )
 
         full_markdown_report = "\n".join(report_lines)
-        report_out = os.path.join(os.path.dirname(__file__), "benchmark_comparativo.md")
+        report_out = os.path.join(report_dir, "benchmark_comparativo.md")
         await asyncio.to_thread(_save_report, report_out, full_markdown_report)
+        metrics_out = os.path.join(report_dir, "benchmark_metrics.json")
+        with open(metrics_out, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "native": {"classes": native_eval["extraction_metrics"], "overall": n_ov},
+                    "spa": {"classes": spa_eval["extraction_metrics"], "overall": s_ov},
+                },
+                f, indent=2, ensure_ascii=False,
+            )  # fmt: skip
         print(f"[+] Relatório Detalhado salvo em: {report_out}")
 
     finally:

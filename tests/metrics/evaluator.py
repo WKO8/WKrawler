@@ -36,6 +36,18 @@ class CaseEvaluator:
             return "/index.html"
         return path
 
+    # Identifier classes whose identity does not depend on separators or letter case
+    # (the extractor may return "AB 12 34 56 C" as "AB123456C"; both denote the same NINO).
+    _CASE_INSENSITIVE_CLASSES = frozenset({"dnis", "ninos", "codice_fiscale"})
+
+    @classmethod
+    def _canonical(cls, ent_type: str, value: str) -> str:
+        if ent_type in cls._CASE_INSENSITIVE_CLASSES:
+            return re.sub(r"[\s.-]", "", value).upper()
+        if ent_type == "onion_addresses":
+            return value.lower()
+        return value
+
     def evaluate_case(self, case_dir: str) -> dict[str, Any]:
         case_dir = case_dir.rstrip("/")
         excel_path = os.path.join(case_dir, "investigation_report.xlsx")
@@ -71,6 +83,7 @@ class CaseEvaluator:
             "doge_wallets": set(),
             "xrp_wallets": set(),
             "ltc_wallets": set(),
+            "trx_wallets": set(),
             "usernames": set(),
             "onion_addresses": set(),
             "pgp_keys": set(),
@@ -108,6 +121,7 @@ class CaseEvaluator:
                     "Carteira Monero (XMR)": "xmr_wallets",
                     "Carteira Ripple (XRP)": "xrp_wallets",
                     "Carteira Litecoin (LTC)": "ltc_wallets",
+                    "Carteira Tron/USDT (TRX)": "trx_wallets",
                     "Endereço Onion v3": "onion_addresses",
                     "Chave Pública PGP/GPG": "pgp_keys",
                     "Hash de Senha": "password_hashes",
@@ -188,7 +202,7 @@ class CaseEvaluator:
                         value = str(item).strip()
                         if ent_k == "usernames":
                             value = value.lstrip("@")
-                        expected_entities_by_type[ent_k].add(value)
+                        expected_entities_by_type[ent_k].add(self._canonical(ent_k, value))
                 elif ent_k == "pgp_keys_present" and ent_list:
                     expected_entities_by_type["pgp_keys"].add("PGP_KEY_PRESENT")
 
@@ -220,7 +234,7 @@ class CaseEvaluator:
 
         for ent_type in sorted(expected_entities_by_type.keys()):
             exp_set = expected_entities_by_type[ent_type]
-            cap_set = captured_entities_by_type[ent_type]
+            cap_set = {self._canonical(ent_type, v) for v in captured_entities_by_type[ent_type]}
 
             # Tratamento especial para PGP (presença de bloco)
             if ent_type == "pgp_keys":
@@ -247,6 +261,7 @@ class CaseEvaluator:
                 "captured_count": len(cap_set) if ent_type != "pgp_keys" else (1 if cap_set else 0),
                 "true_positives": tp,
                 "false_positives": fp,
+                "false_positive_items": sorted(cap_set - exp_set) if ent_type != "pgp_keys" else [],
                 "false_negatives": fn,
                 "precision": round(precision, 4),
                 "recall": round(recall, 4),
@@ -266,7 +281,8 @@ class CaseEvaluator:
         for s in captured_entities_by_type.values():
             all_captured_values.update(s)
 
-        accepted_decoys = all_captured_values & all_decoys
+        loose = {re.sub(r"[\s-]", "", v).upper() for v in all_captured_values}
+        accepted_decoys = {d for d in all_decoys if d in all_captured_values or re.sub(r"[\s-]", "", d).upper() in loose}
         decoy_rejection_rate = (
             ((len(all_decoys) - len(accepted_decoys)) / len(all_decoys)) * 100.0 if all_decoys else 100.0
         )
