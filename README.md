@@ -178,7 +178,7 @@ Uso: `python main.py URL [profundidade] [opções]`. A profundidade padrão é 2
 | :--- | :--- |
 | `--engine {native,curl,spa}` | Motor de captura. `native` (padrão, igual a `curl`) usa o cURL do sistema; `spa` usa Chromium. |
 | `--tor` | Sobe instâncias do Tor, usa SOCKS5h e faz rotação de circuito. Necessário para `.onion`. |
-| `--profile {desktop,mobile,bot}` | Perfil de User-Agent e cabeçalhos. |
+| `--profile {desktop,mobile,bot}` | Perfil de User-Agent e cabeçalhos. O perfil `bot` imita rastreadores de buscadores; use só onde permitido. |
 | `--keywords "a,b,c"` | Palavras-chave para contar e localizar. Se vazio, usa `TERMOS_BUSCA` do `.env`. |
 | `--capture-screenshot` | Screenshot de página inteira de cada página coletada. |
 | `--pcap`, `--pcap-interface IF` | Captura de pacotes com `tcpdump` (interface padrão: `any`). |
@@ -266,7 +266,7 @@ Os endereços físicos cobrem inglês, português, espanhol, francês, italiano,
 
 Para medir a ferramenta sem tocar em dados reais, o repositório traz o **FEWK**, um fórum sintético, em `benchmarks/lab/corpus/`, servido por um servidor local. Ele tem páginas estáticas, uma página que só preenche os dados depois de rodar JavaScript (para testar o motor `spa`), seis anexos (PDF, DOCX, XLSX, imagens, ZIP) e uma página de **iscas**: valores que *parecem* um CPF, uma carteira ou um nome, mas não passam na validação. Todo valor esperado está listado em `benchmarks/lab/corpus/ground_truth.json`, e é com ele que as métricas são calculadas.
 
-Tudo no FEWK é sintético: os nomes são inventados, os e-mails usam domínios de laboratório, e os documentos e as carteiras são exemplos públicos de teste ou valores gerados só para passar nos dígitos verificadores, sem pertencer a uma pessoa real.
+Tudo no FEWK é sintético: os nomes são inventados, os e-mails usam domínios fictícios (alguns podem existir), e os documentos e as carteiras são exemplos públicos de teste ou valores gerados só para passar nos dígitos verificadores, sem pertencer a uma pessoa real.
 
 <p align="center">
   <img src="assets/screenshots/fewk_index.png" alt="Página inicial do FEWK, com carteiras, documentos, contatos e hashes sintéticos" width="85%">

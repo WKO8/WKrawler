@@ -180,7 +180,7 @@ Usage: `python main.py URL [depth] [options]`. The default depth is 2.
 | :--- | :--- |
 | `--engine {native,curl,spa}` | Capture engine. `native` (default, same as `curl`) uses the system cURL; `spa` uses Chromium. |
 | `--tor` | Starts Tor instances, uses SOCKS5h and rotates circuits. Required for `.onion`. |
-| `--profile {desktop,mobile,bot}` | User-Agent and headers profile. |
+| `--profile {desktop,mobile,bot}` | User-Agent and headers profile. The `bot` profile imitates search engine crawlers; use it only where it is allowed. |
 | `--keywords "a,b,c"` | Keywords to count and locate. If empty, it uses `TERMOS_BUSCA` from `.env`. |
 | `--capture-screenshot` | Full-page screenshot of each collected page. |
 | `--pcap`, `--pcap-interface IF` | Packet capture with `tcpdump` (default interface: `any`). |
@@ -268,7 +268,7 @@ Street addresses cover English, Portuguese, Spanish, French, Italian, German and
 
 To measure the tool without touching real data, the repository includes **FEWK** (in Portuguese, *Fórum Experimental WKrawler*), a synthetic forum in `benchmarks/lab/corpus/`, served by a local server. It has static pages, a page that only fills in its data after JavaScript runs (to test the `spa` engine), six attachments (PDF, DOCX, XLSX, images, ZIP) and a page of **decoys**: values that *look like* a CPF, a wallet or a name but fail validation. Every expected value is listed in `benchmarks/lab/corpus/ground_truth.json`, and the metrics are computed against it.
 
-Everything in FEWK is synthetic: the names are made up, the emails use lab domains, and the documents and wallets are public test examples or values generated only to pass the check digits, and none of them belongs to a real person.
+Everything in FEWK is synthetic: the names are made up, the emails use fictional domains (some of them may exist), and the documents and wallets are public test examples or values generated only to pass the check digits, and none of them belongs to a real person.
 
 <p align="center">
   <img src="assets/screenshots/fewk_index.png" alt="FEWK home page, with synthetic wallets, documents, contacts and hashes" width="85%">
