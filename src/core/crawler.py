@@ -257,7 +257,7 @@ class AsyncCrawler:
                 )
 
             except Exception as err:
-                logger.exception("Erro inesperado na requisição de %s: %s", url, err)
+                logger.exception("Unexpected error requesting %s: %s", url, err)
                 print(f"[!] Erro inesperado na requisição de {url}: {err}")
             finally:
                 async with self._lock:
@@ -372,7 +372,7 @@ class AsyncCrawler:
                                     await self.crawl_queue.put((link, url, depth + 1))
 
             except Exception as err:
-                logger.exception("Erro no parsing de %s: %s", url, err)
+                logger.exception("Error parsing %s: %s", url, err)
                 print(f"[!] Erro no parsing de {url}: {err}")
             finally:
                 async with self._lock:
@@ -422,7 +422,7 @@ class AsyncCrawler:
                     await self.hashing_queue.put(file_res["exif_json_path"])
 
             except Exception as err:
-                logger.exception("Erro ao processar anexo %s: %s", file_url, err)
+                logger.exception("Error processing attachment %s: %s", file_url, err)
                 print(f"[!] Erro ao processar anexo {file_url}: {err}")
             finally:
                 self.attachment_queue.task_done()
@@ -508,7 +508,7 @@ class AsyncCrawler:
                                     )
                                     await self.hashing_queue.put(screenshot_path)
                                 except Exception as e:
-                                    logger.warning("Falha ao capturar screenshot de %s: %s", url, e)
+                                    logger.warning("Failed to take screenshot of %s: %s", url, e)
                                     print(
                                         f"[!] [Screenshot Worker {worker_id + 1}] "
                                         f"Falha ao capturar screenshot de {url}: {e}"
@@ -523,7 +523,7 @@ class AsyncCrawler:
                                     except Exception:
                                         pass
                         except Exception as e:
-                            logger.exception("Erro no contexto do browser: %s", e)
+                            logger.exception("Browser context error: %s", e)
                             print(f"[!] [Screenshot Worker {worker_id + 1}] Erro no contexto do browser: {e}")
                         finally:
                             self.screenshot_queue.task_done()
@@ -556,7 +556,7 @@ class AsyncCrawler:
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.exception("Erro na instância do navegador: %s", e)
+                logger.exception("Browser instance error: %s", e)
                 print(f"[!] [Screenshot Worker {worker_id + 1}] Erro na instância do navegador: {e}")
 
     async def _hasher_worker(self) -> None:
@@ -574,7 +574,7 @@ class AsyncCrawler:
                     if not self.integrity_tracker.is_file_hashed(file_path):
                         await asyncio.to_thread(self.integrity_tracker.add_file, file_path)
             except Exception as err:
-                logger.exception("Erro ao calcular hash de %s: %s", file_path, err)
+                logger.exception("Error hashing %s: %s", file_path, err)
                 print(f"[!] Erro ao calcular hash de {file_path}: {err}")
             finally:
                 self.hashing_queue.task_done()

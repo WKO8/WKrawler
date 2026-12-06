@@ -28,7 +28,7 @@ class ProvenanceCollector:
 
     @staticmethod
     def calculate_code_hash(project_root: str | Path = ".") -> str:
-        """Calcula o hash SHA-256 consolidado de todo o código-fonte Python da ferramenta."""
+        """Computes one SHA-256 hash over all the tool's Python source code."""
         hasher = hashlib.sha256()
         root_path = Path(project_root)
         try:
@@ -50,8 +50,8 @@ class ProvenanceCollector:
 
     @staticmethod
     async def get_ntp_sync_metadata() -> dict[str, Any]:
-        """Verifica o estado de sincronismo NTP do relógio do sistema operacional
-        para proveniência temporal."""
+        """Checks whether the operating system clock is NTP-synchronized,
+        for time provenance."""
         try:
             process = await asyncio.create_subprocess_exec(
                 "timedatectl",
@@ -97,7 +97,7 @@ class ProvenanceCollector:
 
     @staticmethod
     async def check_tor_egress_ip(proxy: str | None = None) -> dict[str, Any]:
-        """Executa teste de Pre-Flight para verificar o IP de saída e o status do circuito Tor."""
+        """Runs a pre-flight test to check the exit IP and the Tor circuit status."""
         cmd = ["curl", "-sS", "--max-time", "15"]
         formatted_proxy = proxy_manager.format_proxy_for_curl(proxy)
         if formatted_proxy:
@@ -178,7 +178,7 @@ class ProvenanceCollector:
         agency: str | None = None,
         preflight_info: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Gera metadados ambientais consolidados da investigação (ISO/IEC 27037 §6)."""
+        """Builds the combined environment metadata for the investigation (ISO/IEC 27037 §6)."""
         tools = {
             "curl": ["curl", "--version"],
             "exiftool": ["exiftool", "-ver"],
@@ -228,7 +228,7 @@ class ProvenanceCollector:
 
     @staticmethod
     def create_case_structure(base_dir: str | Path, domain: str) -> dict[str, str]:
-        """Cria estrutura de diretórios padronizada de custódia para o caso."""
+        """Creates the standard custody folder structure for the case."""
         timestamp = datetime.now(UTC).strftime("%Y-%m-%d_%H-%M-%S")
         safe_domain = re.sub(r"[^\w\-_]", "_", domain)
         case_name = f"{safe_domain}_{timestamp}"

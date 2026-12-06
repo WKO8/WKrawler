@@ -56,10 +56,10 @@ class SecurityUtils:
 
     @staticmethod
     async def apply_jitter(min_delay: float = 1.0, max_delay: float = 3.0) -> None:
-        """Aplica delay aleatório realista para simular navegabilidade humana e evitar bloqueios.
+        """Waits a random, human-like delay to avoid being blocked.
 
-        Modo de benchmark: com WKRAWLER_JITTER=off o atraso é suprimido, para medir só o custo da coleta.
-        Nunca use isso contra alvos reais; o padrão (ligado) é o comportamento operacional.
+        Benchmark mode: with WKRAWLER_JITTER=off the delay is skipped, to measure only the collection cost.
+        Never use this against real targets; the default (on) is the operational behavior.
         """
         if os.environ.get("WKRAWLER_JITTER", "on").strip().lower() in ("off", "0", "false", "no"):
             return
@@ -68,7 +68,7 @@ class SecurityUtils:
 
     @staticmethod
     def get_standard_headers(user_agent: str | None = None) -> dict[str, str]:
-        """Gera cabeçalhos HTTP limpos e autênticos sem injeções artificiais."""
+        """Builds clean, realistic HTTP headers with nothing artificial added."""
         headers = {
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9,pt-BR;q=0.8",

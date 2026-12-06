@@ -106,7 +106,7 @@ class PlaywrightEngine(ICrawlEngine):
                         try:
                             await context.add_cookies(pw_cookies)
                         except (PlaywrightError, ValueError) as err:
-                            logger.warning("Aviso ao aplicar cookies no Playwright: %s", err)
+                            logger.warning("Warning while applying cookies in Playwright: %s", err)
 
                 page = await browser.new_page()
                 page.on("download", lambda d: asyncio.create_task(d.cancel()))
@@ -172,7 +172,7 @@ class PlaywrightEngine(ICrawlEngine):
                     current_proxy=current_proxy,
                 )
             except Exception as err:
-                logger.exception("Erro no Playwright ao capturar '%s': %s", url, err)
+                logger.exception("Playwright error while capturing '%s': %s", url, err)
                 return EngineCaptureResult(
                     status="error",
                     returncode=1,
@@ -188,7 +188,7 @@ class PlaywrightEngine(ICrawlEngine):
         screenshot_path: str,
         user_agent: str | None = None,
     ) -> bool:
-        """Captura visual isolada da página para fins de fixação probatória (ISO 27037 §6.2.2)."""
+        """Takes a separate screenshot of the page, to fix it as evidence (ISO 27037 §6.2.2)."""
         try:
             async with async_playwright() as p:
                 browser_args = list(self.DEFAULT_BROWSER_ARGS)
@@ -213,11 +213,11 @@ class PlaywrightEngine(ICrawlEngine):
                     await page.screenshot(path=screenshot_path, full_page=True)
                     return True
                 except (PlaywrightTimeoutError, PlaywrightError) as err:
-                    logger.warning("Falha ao capturar screenshot visual de %s: %s", url, err)
+                    logger.warning("Failed to take screenshot of %s: %s", url, err)
                     return False
                 finally:
                     await context.close()
                     await browser.close()
         except Exception as err:
-            logger.exception("Erro ao inicializar Playwright para screenshot: %s", err)
+            logger.exception("Error starting Playwright for screenshot: %s", err)
             return False

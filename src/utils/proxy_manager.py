@@ -28,7 +28,7 @@ class ProxyManager:
 
     @staticmethod
     def format_proxy_for_curl(proxy: str | None, url: str = "") -> str | None:
-        """Formata URL de proxy para cURL nativo, assegurando SOCKS5h com DNS remoto para Tor/.onion."""
+        """Formats a proxy URL for native cURL, making sure it uses SOCKS5h (remote DNS) for Tor/.onion."""
         if not proxy:
             return None
         if ".onion" in url or "socks5" in proxy:

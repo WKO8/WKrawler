@@ -9,10 +9,10 @@ logger = logging.getLogger(__name__)
 
 
 class PcapManager:
-    """Módulo de captura bruta de pacotes de rede (PCAP) utilizando tcpdump.
+    """Raw network packet capture (PCAP) using tcpdump.
 
-    Garante o registro completo da camada de transporte (TCP/IP e handshakes TLS)
-    em conformidade com a ISO/IEC 27037.
+    Records the full transport layer (TCP/IP and TLS handshakes),
+    in line with ISO/IEC 27037.
     """
 
     def __init__(self, output_pcap_path: str, interface: str = "any") -> None:
@@ -33,10 +33,10 @@ class PcapManager:
             if self.process.returncode is not None:
                 _, stderr = await self.process.communicate()
                 err_msg = stderr.decode("utf-8", errors="ignore").strip()
-                logger.error("tcpdump falhou ao iniciar: %s", err_msg)
+                logger.error("tcpdump failed to start: %s", err_msg)
                 print(f"[!] tcpdump falhou ao iniciar: {err_msg}")
                 return False
-            logger.info("Captura bruta de pacotes iniciada (PCAP: %s)", self.output_pcap_path)
+            logger.info("Raw packet capture started (PCAP: %s)", self.output_pcap_path)
             print(f"[+] Captura bruta de pacotes iniciada (PCAP: {self.output_pcap_path})")
             return True
         except (OSError, FileNotFoundError) as err:
@@ -57,10 +57,10 @@ class PcapManager:
                     await asyncio.wait_for(self.process.wait(), timeout=3.0)
                 except TimeoutError:
                     self.process.kill()
-                logger.info("Captura de pacotes finalizada: %s", self.output_pcap_path)
+                logger.info("Packet capture finished: %s", self.output_pcap_path)
                 print(f"[+] Captura de pacotes finalizada e preservada em: {self.output_pcap_path}")
             except ProcessLookupError:
                 pass
             except Exception as err:
-                logger.exception("Erro ao encerrar tcpdump: %s", err)
+                logger.exception("Error stopping tcpdump: %s", err)
                 print(f"[!] Erro ao encerrar tcpdump: {err}")

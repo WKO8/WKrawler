@@ -52,10 +52,10 @@ class CaseAuditor(ICaseAuditor):
         integrity_tracker: CaseIntegrityTracker | None = None,
         key_dir: str | Path | None = None,
     ) -> dict[str, Any]:
-        """Realiza o selamento criptográfico final com Ed25519 e Carimbo do Tempo TSA RFC 3161.
+        """Does the final cryptographic seal with Ed25519 and an RFC 3161 TSA timestamp.
 
-        Quando nenhuma chave é fornecida, uma chave Ed25519 é gerada e a parte privada é gravada FORA
-        da pasta de evidências (ver ``key_store``), para que quem recebe o pacote não receba a chave.
+        When no key is given, an Ed25519 key is generated and the private part is written OUTSIDE
+        the evidence folder (see ``key_store``), so whoever receives the package does not get the key.
         """
         ev_path = Path(evidence_dir)
 
@@ -168,7 +168,7 @@ class CaseAuditor(ICaseAuditor):
                     if len(parts) == 2:
                         expected_hashes[parts[1]] = parts[0]
         except OSError as err:
-            logger.error("Erro ao ler o manifesto: %s", err)
+            logger.error("Error reading the manifest: %s", err)
             print(f"[!] Erro ao ler o manifesto integrity.sha256: {err}")
             return False
 
@@ -251,11 +251,11 @@ class CaseAuditor(ICaseAuditor):
             print("[+] Etapa 2/3 Concluída com Sucesso: Assinatura Digital Ed25519 VÁLIDA e Autêntica!")
             ed25519_ok = True
         except (json.JSONDecodeError, KeyError, ValueError) as err:
-            logger.warning("Falha de formato no selo de assinatura: %s", err)
+            logger.warning("Bad format in the signature seal: %s", err)
             print(f"[!] Falha na verificação da assinatura Ed25519 (Etapa 2): {err}")
             return False
         except Exception as err:
-            logger.exception("Erro inesperado na verificação Ed25519: %s", err)
+            logger.exception("Unexpected error in Ed25519 verification: %s", err)
             print(f"[!] Falha na verificação da assinatura Ed25519 (Etapa 2): {err}")
             return False
 

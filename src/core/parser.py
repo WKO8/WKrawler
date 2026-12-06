@@ -119,47 +119,47 @@ class HTMLParser:
 
     @classmethod
     def is_valid_cpf(cls, cpf: str) -> bool:
-        """Validação oficial do CPF brasileiro via Módulo 11."""
+        """Validates a Brazilian CPF using the Modulo 11 check."""
         return cls._cpf_val.validate(cpf)
 
     @classmethod
     def is_valid_cnpj(cls, cnpj: str) -> bool:
-        """Validação oficial de CNPJ brasileiro via Módulo 11."""
+        """Validates a Brazilian CNPJ using the Modulo 11 check."""
         return cls._cnpj_val.validate(cnpj)
 
     @classmethod
     def is_valid_ssn(cls, ssn: str) -> bool:
-        """Validação oficial de SSN americano."""
+        """Validates a US SSN."""
         return cls._ssn_val.validate(ssn)
 
     @classmethod
     def is_valid_dni_nie(cls, val: str) -> bool:
-        """Validação oficial de DNI / NIE (Espanha) com cálculo da letra de controle."""
+        """Validates a Spanish DNI / NIE, including the control letter."""
         return cls._dni_val.validate(val)
 
     @classmethod
     def is_valid_codice_fiscale(cls, cf: str) -> bool:
-        """Validação do Codice Fiscale italiano."""
+        """Validates an Italian Codice Fiscale."""
         return cls._cf_val.validate(cf)
 
     @classmethod
     def is_valid_nino(cls, nino: str) -> bool:
-        """Validação do National Insurance Number (NINO - UK)."""
+        """Validates a UK National Insurance Number (NINO)."""
         return cls._nino_val.validate(nino)
 
     @classmethod
     def is_valid_snils(cls, snils: str) -> bool:
-        """Validação oficial do СНИЛС (Rússia)."""
+        """Validates a Russian СНИЛС."""
         return cls._snils_val.validate(snils)
 
     @classmethod
     def is_valid_inn(cls, inn: str) -> bool:
-        """Validação oficial do ИНН (Rússia)."""
+        """Validates a Russian ИНН."""
         return cls._inn_val.validate(inn)
 
     @staticmethod
     def is_html_or_text_file(file_path: str) -> bool:
-        """Valida Magic Bytes do arquivo baixado para evitar payloads binários não-HTML."""
+        """Checks the magic bytes of the downloaded file to avoid non-HTML binary payloads."""
         if not os.path.exists(file_path):
             return False
         try:

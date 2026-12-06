@@ -11,11 +11,11 @@ logger = logging.getLogger(__name__)
 
 
 class CookieManager:
-    """Gerenciador de Cookies no formato padrão Netscape Cookie File (cookies.txt)."""
+    """Cookie manager for the standard Netscape Cookie File format (cookies.txt)."""
 
     @staticmethod
     def parse_netscape_cookies(cookie_file_path: str | Path) -> list[dict[str, Any]]:
-        """Lê um arquivo cookies.txt no formato Netscape e retorna uma lista de dicionários."""
+        """Reads a Netscape-format cookies.txt file and returns a list of dicts."""
         cookies: list[dict[str, Any]] = []
         path = Path(cookie_file_path)
         if not path.is_file():
@@ -48,14 +48,14 @@ class CookieManager:
                             }
                         )
         except OSError as err:
-            logger.error("Erro ao ler arquivo de cookies Netscape (%s): %s", cookie_file_path, err)
+            logger.error("Error reading Netscape cookie file (%s): %s", cookie_file_path, err)
             print(f"[!] Erro ao ler arquivo de cookies Netscape ({cookie_file_path}): {err}")
 
         return cookies
 
     @staticmethod
     def write_netscape_cookies(cookie_file_path: str | Path, cookies: list[dict[str, Any]]) -> bool:
-        """Grava uma lista de dicionários de cookies em formato Netscape Cookie File."""
+        """Writes a list of cookie dicts as a Netscape Cookie File."""
         path = Path(cookie_file_path)
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -80,13 +80,13 @@ class CookieManager:
                         )
             return True
         except OSError as err:
-            logger.error("Erro ao gravar arquivo de cookies Netscape (%s): %s", cookie_file_path, err)
+            logger.error("Error writing Netscape cookie file (%s): %s", cookie_file_path, err)
             print(f"[!] Erro ao gravar arquivo de cookies Netscape ({cookie_file_path}): {err}")
             return False
 
     @staticmethod
     def dict_to_netscape(cookie_file_path: str | Path, domain: str, cookie_dict: dict[str, str]) -> bool:
-        """Converte um dicionário chave:valor simples em um arquivo cookies.txt Netscape."""
+        """Converts a simple key:value dict into a Netscape cookies.txt file."""
         existing = CookieManager.parse_netscape_cookies(cookie_file_path)
         existing_map = {(c["domain"], c["name"]): c for c in existing}
 

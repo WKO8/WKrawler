@@ -13,11 +13,11 @@ SAFE_EXCEL_CELL_LIMIT = 30000
 
 
 def sanitize_excel_value(val: Any, max_len: int | None = SAFE_EXCEL_CELL_LIMIT) -> str:
-    """Higieniza o valor para inserção em célula de planilha Excel (.xlsx).
+    """Cleans a value so it can go into an Excel (.xlsx) cell.
 
-    1. Converte para string preservando formatação essencial.
-    2. Remove caracteres de controle binários incompatíveis com XML/OpenXML.
-    3. Opcionalmente limita o tamanho máximo respeitando a margem de segurança.
+    1. Converts to string, keeping the essential formatting.
+    2. Removes binary control characters that XML/OpenXML does not accept.
+    3. Optionally cuts the text to a maximum size, with a safety margin.
     """
     if val is None:
         return ""
@@ -31,7 +31,7 @@ def sanitize_excel_value(val: Any, max_len: int | None = SAFE_EXCEL_CELL_LIMIT) 
 
 
 def chunk_text(text: str, max_chunk: int = SAFE_EXCEL_CELL_LIMIT) -> list[str]:
-    """Divide um texto longo em blocos com tamanho máximo definido por max_chunk."""
+    """Splits a long text into chunks of at most max_chunk characters."""
     clean_text = ILLEGAL_EXCEL_CHARS_RE.sub("", str(text or ""))
     if not clean_text:
         return [""]
@@ -65,9 +65,9 @@ def chunk_list_to_strings(
     delimiter: str = "; ",
     max_chunk: int = SAFE_EXCEL_CELL_LIMIT,
 ) -> list[str]:
-    """Agrupa uma lista de strings em blocos concatenados por `delimiter`.
+    """Groups a list of strings into blocks joined by `delimiter`.
 
-    Garante que nenhuma string resultante ultrapasse `max_chunk`.
+    No resulting string is longer than `max_chunk`.
     """
     if not items:
         return [""]

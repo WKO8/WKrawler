@@ -90,7 +90,7 @@ class TorManager:
         return self.proxies
 
     def new_identity(self, proxy_url: str) -> bool:
-        """Envia sinal SIGNAL NEWNYM para a porta de controle da instância Tor associada ao proxy."""
+        """Sends the NEWNYM signal to the control port of the Tor instance behind the proxy."""
         try:
             port_str = proxy_url.split(":")[-1]
             socks_port = int(port_str)
@@ -109,7 +109,7 @@ class TorManager:
                         print(f"[+] Circuito Tor renovado com sucesso (Porta SOCKS: {socks_port})")
                         return True
         except (ValueError, OSError) as err:
-            logger.debug("Falha ao solicitar nova identidade Tor para %s: %s", proxy_url, err)
+            logger.debug("Failed to request a new Tor identity for %s: %s", proxy_url, err)
             print(f"[!] Falha ao solicitar nova identidade Tor para {proxy_url}: {err}")
         return False
 

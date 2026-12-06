@@ -15,7 +15,7 @@ from benchmarks.lab.server import LabServerManager
 
 @pytest.fixture(scope="module")
 def lab_server():
-    """Inicializa o servidor HTTP do laboratório sintético em porta efêmera para os testes."""
+    """Starts the synthetic lab HTTP server on a free port for the tests."""
     server = LabServerManager(host="127.0.0.1", port=0)
     port = server.start()
     yield f"http://127.0.0.1:{port}"
@@ -24,7 +24,7 @@ def lab_server():
 
 @pytest.fixture(scope="module")
 def base_case_template(lab_server):
-    """Executa o crawler UMA única vez para gerar o caso base autêntico a ser clonado nos testes."""
+    """Runs the crawler ONCE to build the authentic base case that the tests clone."""
     crawler = AsyncCrawler(
         root_url=lab_server,
         max_depth=1,
@@ -53,7 +53,7 @@ def base_case_template(lab_server):
 
 @pytest.fixture
 def clean_case(base_case_template):
-    """Clona o caso base para uma pasta temporária isolada para cada teste de adulteração."""
+    """Copies the base case into a separate temp folder for each tampering test."""
     temp_dir = tempfile.mkdtemp(prefix="tamper_case_")
     isolated_case = os.path.join(temp_dir, "case")
     shutil.copytree(base_case_template, isolated_case)
@@ -71,7 +71,7 @@ def clean_case(base_case_template):
 
 
 def test_baseline_case_integrity(clean_case):
-    """Verifica que o caso pericial sem adulteração é aprovado com 100% de integridade (ISO/IEC 27037)."""
+    """Checks that an untampered case passes with 100% integrity (ISO/IEC 27037)."""
     is_valid = ForensicUtils.verify_integrity_seal(
         manifest_path=clean_case["manifest"],
         sig_path=clean_case["sig"],
@@ -80,7 +80,7 @@ def test_baseline_case_integrity(clean_case):
 
 
 def test_vector_1_html_tampering(clean_case):
-    """VETOR 1: Adulteração de 1 byte no corpo HTML capturado (req_XXXX_body.html)."""
+    """VECTOR 1: 1 byte changed in the captured HTML body (req_XXXX_body.html)."""
     evidence_dir = clean_case["evidence"]
     body_files = sorted(f for f in os.listdir(evidence_dir) if f.endswith("_body.html"))
     assert len(body_files) > 0, "Deveria haver pelo menos um arquivo de corpo HTML!"
@@ -97,7 +97,7 @@ def test_vector_1_html_tampering(clean_case):
 
 
 def test_vector_2_attachment_tampering(clean_case):
-    """VETOR 2: Adulteração de 1 byte em um arquivo anexo na pasta evidence/files/."""
+    """VECTOR 2: 1 byte changed in an attachment in evidence/files/."""
     files_dir = os.path.join(clean_case["evidence"], "files")
     if os.path.exists(files_dir):
         attachments = [f for f in os.listdir(files_dir) if not f.endswith(".exif.json")]
@@ -114,7 +114,7 @@ def test_vector_2_attachment_tampering(clean_case):
 
 
 def test_vector_3_injected_extra_file(clean_case):
-    """VETOR 3: Injeção de arquivo espúrio não registrado na pasta evidence/."""
+    """VECTOR 3: An extra file that is not in the manifest is added to evidence/."""
     evidence_dir = clean_case["evidence"]
     spurious_file = os.path.join(evidence_dir, "evidencia_falsa_injetada.txt")
     with open(spurious_file, "w", encoding="utf-8") as f:
@@ -130,7 +130,7 @@ def test_vector_3_injected_extra_file(clean_case):
 
 
 def test_vector_4_deleted_evidence_file(clean_case):
-    """VETOR 4: Supressão deliberada de um arquivo de evidência registrado."""
+    """VECTOR 4: A registered evidence file is deleted on purpose."""
     evidence_dir = clean_case["evidence"]
     trace_files = sorted(f for f in os.listdir(evidence_dir) if f.endswith("_trace.txt"))
     assert len(trace_files) > 0, "Deveria haver pelo menos um arquivo de trace!"
@@ -148,11 +148,11 @@ def test_vector_4_deleted_evidence_file(clean_case):
 
 
 def test_vector_5_manifest_tampering(clean_case, capsys):
-    """VETOR 5: Fraude no manifesto integrity.sha256.
+    """VECTOR 5: The integrity.sha256 manifest is forged.
 
-    Um arquivo de evidência é adulterado e o hash correspondente é recalculado e reescrito no
-    manifesto, de modo que a conferência física (Etapa 1) passe. Somente a assinatura Ed25519
-    (Etapa 2), que cobre os bytes do manifesto, pode detectar a fraude.
+    An evidence file is changed and its hash is recomputed and rewritten in the
+    manifest, so the file check (Step 1) passes. Only the Ed25519 signature
+    (Step 2), which covers the manifest bytes, can catch the fraud.
     """
     evidence_dir = clean_case["evidence"]
     manifest_path = clean_case["manifest"]
@@ -195,7 +195,7 @@ def test_vector_5_manifest_tampering(clean_case, capsys):
 
 
 def test_vector_6_signature_file_tampering(clean_case):
-    """VETOR 6: Corrupção de bytes no selo de assinatura assimétrica Ed25519 (integrity.sha256.sig)."""
+    """VECTOR 6: Bytes are corrupted in the Ed25519 signature seal (integrity.sha256.sig)."""
     sig_path = clean_case["sig"]
     with open(sig_path, "wb") as f:
         f.write(b"\x00" * 64)
@@ -210,11 +210,11 @@ def test_vector_6_signature_file_tampering(clean_case):
 
 
 def test_vector_7_untrusted_public_key_substitution(clean_case, tmp_path, capsys):
-    """VETOR 7: A chave pública institucional confiável diverge da registrada no caso.
+    """VECTOR 7: The trusted institutional public key differs from the one recorded in the case.
 
-    A chave confiável é fornecida de fora do pacote (fora de evidence/), como faria o perito
-    com --trusted-pubkey. A detecção deve ocorrer na fixação de chave (Etapa 2), e não pela
-    presença de um arquivo extra na pasta de evidências.
+    The trusted key comes from outside the package (not from evidence/), as the examiner would
+    do with --trusted-pubkey. It must be caught by the key pinning (Step 2), not because
+    an extra file shows up in the evidence folder.
     """
     fake_priv = ed25519.Ed25519PrivateKey.generate()
     fake_pub_pem = (
@@ -253,7 +253,7 @@ def test_vector_7_untrusted_public_key_substitution(clean_case, tmp_path, capsys
 
 
 def test_vector_8_tsa_token_tampering(clean_case):
-    """VETOR 8: Substituição do token TSA RFC 3161 (integrity.sha256.tsr) por bytes forjados."""
+    """VECTOR 8: The RFC 3161 TSA token (integrity.sha256.tsr) is replaced with forged bytes."""
     evidence_dir = clean_case["evidence"]
     tsr_path = os.path.join(evidence_dir, "integrity.sha256.tsr")
 

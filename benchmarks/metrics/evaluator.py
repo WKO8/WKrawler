@@ -14,13 +14,13 @@ DEFAULT_GROUND_TRUTH_PATH = os.path.join(
 
 class CaseEvaluator:
     """
-    Motor de avaliação experimental e apuração científica de métricas.
-    Confronta a pasta do caso pericial gerada pelo WKrawler contra o oráculo anotado (ground_truth.json).
-    Calcula:
-      - Cobertura de Páginas (Cp) e Anexos (Ca);
-      - Matriz de Confusão por Entidade (TP, FP, FN);
-      - Precisão (P), Revocação (R) e F1-Score;
-      - Taxa de Rejeição de Decoys e Falsos Positivos Sintéticos.
+    Experimental evaluation engine for the metrics.
+    Compares the case folder produced by WKrawler against the annotated oracle (ground_truth.json).
+    Computes:
+      - Page coverage (Cp) and attachment coverage (Ca);
+      - Confusion matrix per entity type (TP, FP, FN);
+      - Precision (P), recall (R) and F1 score;
+      - Rejection rate of decoys and synthetic false positives.
     """
 
     def __init__(self, ground_truth_path: str = DEFAULT_GROUND_TRUTH_PATH):

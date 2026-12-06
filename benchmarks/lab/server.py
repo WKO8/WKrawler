@@ -11,8 +11,8 @@ CORPUS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "corpus")
 
 class LabCorpusHTTPHandler(http.server.SimpleHTTPRequestHandler):
     """
-    Handler HTTP especializado para o laboratório de testes do WKrawler.
-    Serve o corpus sintético estático e provê endpoint JSON dinâmico para simulação de SPAs.
+    HTTP handler for the WKrawler test lab.
+    Serves the static synthetic corpus and a dynamic JSON endpoint that simulates SPAs.
     """
 
     def __init__(self, *args, **kwargs):

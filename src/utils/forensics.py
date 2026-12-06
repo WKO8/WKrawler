@@ -47,18 +47,18 @@ class ForensicUtils:
 
     @staticmethod
     def calculate_code_hash(project_root: str = ".") -> str:
-        """Calcula o hash SHA-256 consolidado de todo o código-fonte Python da ferramenta."""
+        """Computes one SHA-256 hash over all the tool's Python source code."""
         return ProvenanceCollector.calculate_code_hash(project_root)
 
     @staticmethod
     async def get_ntp_sync_metadata() -> dict[str, Any]:
-        """Verifica o estado de sincronismo NTP do relógio do sistema operacional
-        para proveniência temporal."""
+        """Checks whether the operating system clock is NTP-synchronized,
+        for time provenance."""
         return await ProvenanceCollector.get_ntp_sync_metadata()
 
     @staticmethod
     async def check_tor_egress_ip(proxy: str | None = None) -> dict[str, Any]:
-        """Executa teste de Pre-Flight para verificar o IP de saída e o status do circuito Tor."""
+        """Runs a pre-flight test to check the exit IP and the Tor circuit status."""
         return await ProvenanceCollector.check_tor_egress_ip(proxy)
 
     @staticmethod
@@ -69,7 +69,7 @@ class ForensicUtils:
         agency: str | None = None,
         preflight_info: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Coleta metadados operacionais e periciais do ambiente de execução."""
+        """Collects operational and forensic metadata about the runtime environment."""
         return await ProvenanceCollector.get_system_metadata(
             case_id=case_id,
             investigator_name=investigator_name,
@@ -80,7 +80,7 @@ class ForensicUtils:
 
     @classmethod
     def calculate_file_hashes(cls, file_path: str) -> tuple[str, str]:
-        """Retorna os hashes (SHA-256, SHA-512) para o arquivo especificado."""
+        """Returns the hashes (SHA-256, SHA-512) of the given file."""
         return cls._hasher.calculate_dual_hashes(file_path)
 
     @classmethod
@@ -110,7 +110,7 @@ class ForensicUtils:
         manifest_path: str,
         tsa_url: str = "http://timestamp.digicert.com",
     ) -> dict[str, Any]:
-        """Requisita um Carimbo do Tempo RFC 3161 criptográfico sobre o manifesto de evidências."""
+        """Requests an RFC 3161 cryptographic timestamp for the evidence manifest."""
         client = Rfc3161TsaClient(tsa_url=tsa_url)
         return client.request_timestamp_for_manifest(manifest_path)
 
@@ -135,7 +135,7 @@ class ForensicUtils:
         integrity_tracker: CaseIntegrityTracker | None = None,
         key_dir: str | None = None,
     ) -> dict[str, Any]:
-        """Realiza o selamento criptográfico final com Ed25519 e Carimbo do Tempo TSA RFC 3161."""
+        """Does the final cryptographic seal with Ed25519 and an RFC 3161 TSA timestamp."""
         return cls._auditor.seal_case(
             evidence_dir=evidence_dir,
             secret_key=secret_key,

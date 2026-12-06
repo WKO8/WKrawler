@@ -26,7 +26,7 @@ def get_current_process_memory_mb() -> float:
 
 
 def _load_timing_medians(report_dir: str) -> dict[str, dict[str, float]] | None:
-    """Medianas de tempo/memória da medição isolada (timing/summary.json), se existir."""
+    """Median time and memory from the isolated timing run (timing/summary.json), if it exists."""
     path = os.path.join(report_dir, "timing", "summary.json")
     if not os.path.exists(path):
         return None
@@ -42,7 +42,7 @@ def _load_timing_medians(report_dir: str) -> dict[str, dict[str, float]] | None:
 
 
 def _class_observation(name: str, m: dict[str, Any]) -> str:
-    """Observação por classe calculada a partir das métricas observadas, sem texto fixo de resultado."""
+    """Per-class note built from the measured metrics, with no hard-coded result text."""
     p, r, fp = m["precision"], m["recall"], m["false_positives"]
     if m["expected_count"] == 0:
         return "Sem entidades esperadas no corpus"

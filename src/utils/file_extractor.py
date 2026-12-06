@@ -64,7 +64,7 @@ class FileExtractor:
 
     @staticmethod
     async def extract_exiftool_metadata(file_path: str) -> dict[str, Any]:
-        """Executa exiftool -j -g no arquivo para extrair grupos de metadados brutos."""
+        """Runs exiftool -j -g on the file to get the raw metadata groups."""
         process = None
         try:
             process = await asyncio.create_subprocess_exec(
@@ -108,7 +108,7 @@ class FileExtractor:
         cookie_jar: str | None = None,
         proxy_mgr: ProxyManager | None = None,
     ) -> dict[str, Any]:
-        """Baixa o anexo utilizando o binário cURL nativo com o proxy Tor/SOCKS5h do caso."""
+        """Downloads the attachment with the native cURL binary, through the case's Tor/SOCKS5h proxy."""
         parsed_url = urlparse(file_url)
         raw_filename = os.path.basename(unquote(parsed_url.path)) or f"file_{request_id}.bin"
         safe_filename = re.sub(r"[^\w\.\-_]", "_", raw_filename)
@@ -184,7 +184,7 @@ class FileExtractor:
         try:
             await asyncio.to_thread(_dump_json_file, exif_json_path, raw_exif_data)
         except OSError as err:
-            logger.error("Erro ao salvar JSON EXIF para %s: %s", dest_filename, err)
+            logger.error("Error saving EXIF JSON for %s: %s", dest_filename, err)
             print(f"[!] Erro ao salvar JSON EXIF para {dest_filename}: {err}")
 
         return {

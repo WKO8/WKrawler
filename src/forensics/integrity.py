@@ -75,10 +75,10 @@ class StreamingHashService(IFileHasher):
 
 
 class CaseIntegrityTracker:
-    """Rastreador incremental de integridade em memória (O(1)).
+    """In-memory incremental integrity tracker (O(1)).
 
-    Armazena hashes (SHA-256, SHA-512) à medida que os arquivos são gravados,
-    eliminando recálculos redundantes e descarregando os manifestos no fechamento do caso.
+    Stores hashes (SHA-256, SHA-512) as files are written,
+    so nothing is hashed twice, and writes the manifests when the case is closed.
     """
 
     def __init__(self, evidence_dir: str, hasher: StreamingHashService | None = None) -> None:
@@ -103,7 +103,7 @@ class CaseIntegrityTracker:
             self.hashes[rel_path] = (sha256, sha512)
 
     def is_file_hashed(self, file_path: str) -> bool:
-        """Verifica se o arquivo já teve seus hashes calculados e registrados."""
+        """Checks whether the file's hashes were already computed and recorded."""
         rel_path = os.path.relpath(file_path, self.evidence_dir)
         with self._thread_lock:
             return rel_path in self.hashes

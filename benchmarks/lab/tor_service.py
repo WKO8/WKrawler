@@ -7,9 +7,9 @@ import time
 
 class LabTorServiceManager:
     """
-    Gerenciador de Serviço Oculto Tor (.onion v3) para o laboratório de testes do WKrawler.
-    Inicia uma instância isolada do Tor, configura o HiddenService apontando para o servidor HTTP local
-    e expõe a URL .onion para coletas periciais 100% controladas e autorizadas.
+    Tor hidden service (.onion v3) manager for the WKrawler test lab.
+    Starts an isolated Tor instance, points a HiddenService at the local HTTP server
+    and exposes the .onion URL, so collections run in a fully controlled, authorized setup.
     """
 
     def __init__(self, target_http_port: int, socks_port: int = 9060, control_port: int = 9061):
