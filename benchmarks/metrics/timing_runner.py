@@ -8,7 +8,7 @@ RFC 3161 timestamp request when a TSA URL is given, and prints one JSON line.
 Everything is appended to ``<out>/runs.jsonl`` as it happens, so an interrupted run keeps its data;
 ``summary.json`` and ``summary.md`` are written at the end.
 
-Usage (see docs/MEDICAO_TEMPO_MEMORIA.md):
+Usage:
     python -m benchmarks.metrics.timing_runner --out measurements/<dir>
 """
 

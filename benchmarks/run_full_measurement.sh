@@ -57,7 +57,7 @@ echo "timing (sem jitter) exit code: $?"
 step "5. Comparação com outras ferramentas (Wget, Scrapy, Browsertrix, bulk_extractor), $REPS repetições"
 CPY=".venv-compare/bin/python"
 if [ ! -x "$CPY" ] || ! docker image inspect webrecorder/browsertrix-crawler:latest wk-bulk-extractor >/dev/null 2>&1; then
-  echo "[!] Faltam o .venv-compare ou as imagens Docker. Veja docs/MEDICAO_TEMPO_MEMORIA.md (seção Comparação). Pulando."
+  echo "[!] Faltam o .venv-compare ou as imagens Docker. Crie o .venv-compare, construa as imagens Docker (benchmarks/compare/) e baixe webrecorder/browsertrix-crawler. Pulando."
 else
   $CPY -m benchmarks.metrics.compare_runner --out "$OUT/compare" --reps "$REPS" --warmup 3 --pause 5 --load-threshold 1.5
   echo "compare exit code: $?"
