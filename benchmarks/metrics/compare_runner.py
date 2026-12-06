@@ -10,7 +10,7 @@ exist across the container boundary), plus the cgroup's ``memory.peak``. The two
 quantity and the article must say so.
 
 Usage:
-    .venv-compare/bin/python -m tests.metrics.compare_runner --out measurements/<dir>/compare --reps 30
+    .venv-compare/bin/python -m benchmarks.metrics.compare_runner --out measurements/<dir>/compare --reps 30
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from tests.metrics.timing_runner import MB, TreeSampler, _free_port, _stats, wait_for_quiet
+from benchmarks.metrics.timing_runner import MB, TreeSampler, _free_port, _stats, wait_for_quiet
 
 REPO = Path(__file__).resolve().parents[2]
-ORACLE = REPO / "tests" / "lab" / "corpus" / "ground_truth.json"
+ORACLE = REPO / "benchmarks" / "lab" / "corpus" / "ground_truth.json"
 BROWSERTRIX_IMAGE = "webrecorder/browsertrix-crawler:latest"
 BULK_IMAGE = "wk-bulk-extractor"
 TOOLS = ("wget", "scrapy", "browsertrix")
@@ -150,7 +150,7 @@ def build_command(tool: str, url: str, out: Path) -> list[str]:
             "--warc-file", str(out / "capture"), "-P", str(out / "mirror"), root,
         ]  # fmt: skip
     if tool == "scrapy":
-        return [sys.executable, str(REPO / "scripts" / "compare" / "scrapy_crawl.py"), root, str(out)]
+        return [sys.executable, str(REPO / "benchmarks" / "compare" / "scrapy_crawl.py"), root, str(out)]
     raise ValueError(tool)
 
 
@@ -348,7 +348,7 @@ def main() -> int:
 
     port = _free_port()
     server = subprocess.Popen(
-        [sys.executable, "-m", "tests.lab.server", "--port", str(port)], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        [sys.executable, "-m", "benchmarks.lab.server", "--port", str(port)], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     url = f"http://127.0.0.1:{port}"
     for _ in range(50):

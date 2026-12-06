@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs, in order and in a single command, every test and measurement for the final article.
-# Usage: bash scripts/run_full_measurement.sh [REPS]      (default REPS=30)
+# Usage: bash benchmarks/run_full_measurement.sh [REPS]      (default REPS=30)
 # Output: measurements/<UTC timestamp>/  (nothing is written outside it, besides ~/.cache).
 set -u
 cd "$(dirname "$0")/.."
@@ -40,13 +40,13 @@ $PY -m pytest -q -p no:cacheprovider 2>&1 | tee "$OUT/pytest.txt" | tail -8
 
 step "3. Benchmark do FEWK por classe (cURL e SPA) e baseline só com regex"
 export WKRAWLER_REPORT_DIR="$OUT"
-$PY -m tests.metrics.benchmark_runner 2>&1 | tail -5
-$PY -m tests.metrics.baseline_runner 2>&1 | tail -5
+$PY -m benchmarks.metrics.benchmark_runner 2>&1 | tail -5
+$PY -m benchmarks.metrics.baseline_runner 2>&1 | tail -5
 unset WKRAWLER_REPORT_DIR
 
 step "4. Tempo e memória com TSA real (DigiCert), $REPS repetições por motor"
 echo "Não use o computador durante esta etapa (até $(( REPS * 2 * 130 / 60 + 5 )) min)."
-$PY -m tests.metrics.timing_runner --out "$OUT/timing" --reps "$REPS" --warmup 3 --tsa-url http://timestamp.digicert.com --load-threshold 1.5 --pause 5
+$PY -m benchmarks.metrics.timing_runner --out "$OUT/timing" --reps "$REPS" --warmup 3 --tsa-url http://timestamp.digicert.com --load-threshold 1.5 --pause 5
 echo "timing exit code: $?"
 
 step "5. Comparação com outras ferramentas (Wget, Scrapy, Browsertrix, bulk_extractor), $REPS repetições"
@@ -54,10 +54,10 @@ CPY=".venv-compare/bin/python"
 if [ ! -x "$CPY" ] || ! docker image inspect webrecorder/browsertrix-crawler:latest wk-bulk-extractor >/dev/null 2>&1; then
   echo "[!] Faltam o .venv-compare ou as imagens Docker. Veja docs/MEDICAO_TEMPO_MEMORIA.md (seção Comparação). Pulando."
 else
-  $CPY -m tests.metrics.compare_runner --out "$OUT/compare" --reps "$REPS" --warmup 3 --pause 5 --load-threshold 1.5
+  $CPY -m benchmarks.metrics.compare_runner --out "$OUT/compare" --reps "$REPS" --warmup 3 --pause 5 --load-threshold 1.5
   echo "compare exit code: $?"
   step "6. Gráficos"
-  $CPY -m tests.metrics.charts --run "$OUT"
+  $CPY -m benchmarks.metrics.charts --run "$OUT"
 fi
 
 step "7. Ambiente ao final"

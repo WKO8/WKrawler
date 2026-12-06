@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.asymmetric import ed25519
 
 from src.core.crawler import AsyncCrawler
 from src.utils.forensics import ForensicUtils
-from tests.lab.server import LabServerManager
+from benchmarks.lab.server import LabServerManager
 
 
 @pytest.fixture(scope="module")

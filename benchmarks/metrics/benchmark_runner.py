@@ -13,8 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 from src.core.crawler import AsyncCrawler
 from src.utils.forensics import ForensicUtils
-from tests.lab.server import LabServerManager
-from tests.metrics.evaluator import CaseEvaluator
+from benchmarks.lab.server import LabServerManager
+from benchmarks.metrics.evaluator import CaseEvaluator
 
 
 def get_current_process_memory_mb() -> float:

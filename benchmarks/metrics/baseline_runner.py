@@ -4,7 +4,7 @@ Runs the cURL engine twice against the local lab server, once with the full extr
 ``regex_only=True`` (pass-through civil validators, no wallet/onion checksums), evaluates both against
 the oracle and writes ``baseline_regex_only.md``.
 
-Usage: python -m tests.metrics.baseline_runner
+Usage: python -m benchmarks.metrics.baseline_runner
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ import os
 import shutil
 from typing import Any
 
-from tests.lab.server import LabServerManager
-from tests.metrics.benchmark_runner import run_crawler_benchmark
+from benchmarks.lab.server import LabServerManager
+from benchmarks.metrics.benchmark_runner import run_crawler_benchmark
 
 REPORT = os.path.join(os.environ.get("WKRAWLER_REPORT_DIR", os.path.dirname(__file__)), "baseline_regex_only.md")
 

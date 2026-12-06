@@ -9,7 +9,7 @@ Everything is appended to ``<out>/runs.jsonl`` as it happens, so an interrupted 
 ``summary.json`` and ``summary.md`` are written at the end.
 
 Usage (see docs/MEDICAO_TEMPO_MEMORIA.md):
-    python -m tests.metrics.timing_runner --out measurements/<dir>
+    python -m benchmarks.metrics.timing_runner --out measurements/<dir>
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ async def _worker_main(engine: str, url: str, tsa_url: str | None, case_id: str,
     from src.core.crawler import AsyncCrawler
     from src.forensics.timestamp import Rfc3161TsaClient
     from src.utils.forensics import ForensicUtils
-    from tests.metrics.evaluator import CaseEvaluator
+    from benchmarks.metrics.evaluator import CaseEvaluator
 
     tsa_info: dict[str, Any] = {"requested": bool(tsa_url), "seconds": 0.0, "status": None}
     original = Rfc3161TsaClient.request_timestamp_for_manifest
@@ -188,7 +188,7 @@ class TreeSampler(threading.Thread):
 def run_worker_process(
     engine: str, url: str, tsa_url: str | None, tag: str, artifacts: str | None, out_dir: Path
 ) -> dict[str, Any]:
-    cmd = [sys.executable, "-m", "tests.metrics.timing_runner", "--worker", "--engine", engine, "--url", url, "--case-id", tag]
+    cmd = [sys.executable, "-m", "benchmarks.metrics.timing_runner", "--worker", "--engine", engine, "--url", url, "--case-id", tag]
     cmd += ["--tsa-url", tsa_url or "none"]
     if artifacts:
         cmd += ["--artifacts", artifacts]
@@ -295,7 +295,7 @@ def parent_main(args: argparse.Namespace) -> int:
 
     port = _free_port()
     server = subprocess.Popen(
-        [sys.executable, "-m", "tests.lab.server", "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        [sys.executable, "-m", "benchmarks.lab.server", "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     url = f"http://127.0.0.1:{port}"
     for _ in range(50):

@@ -8,7 +8,7 @@ __pycache__
 reports/
 .env
 *.zip
-!tests/lab/corpus/files/evidence_dump.zip
+!benchmarks/lab/corpus/files/evidence_dump.zip
 *.tmp
 *.log
 .pytest_cache/

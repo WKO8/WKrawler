@@ -9,7 +9,7 @@ Standard used for every figure (follow it for new ones):
 - PNG (300 dpi, for the article) and SVG (vector) side by side.
 
 Usage (matplotlib is in .venv-compare):
-    .venv-compare/bin/python -m tests.metrics.charts --run measurements/<dir> [--out measurements/<dir>/figures]
+    .venv-compare/bin/python -m benchmarks.metrics.charts --run measurements/<dir> [--out measurements/<dir>/figures]
 """
 
 from __future__ import annotations

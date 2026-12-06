@@ -10,8 +10,8 @@ PROJECT_ROOT = str(Path(__file__).resolve().parent.parent.parent)
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from tests.lab.server import LabServerManager  # noqa: E402
-from tests.lab.tor_service import LabTorServiceManager  # noqa: E402
+from benchmarks.lab.server import LabServerManager  # noqa: E402
+from benchmarks.lab.tor_service import LabTorServiceManager  # noqa: E402
 
 
 def main():
