@@ -137,7 +137,7 @@ class Rfc3161TsaClient(ITimeStampClient):
         tsr_path: str | Path,
         ca_file: str | Path | None = None,
     ) -> dict[str, Any]:
-        """Perform comprehensive OpenSSL decode and PKI chain verification."""
+        """Decode the reply with OpenSSL and verify the PKI chain."""
         manifest_p = Path(target_file_path)
         tsr_p = Path(tsr_path)
 

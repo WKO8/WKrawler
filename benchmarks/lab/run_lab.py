@@ -5,7 +5,7 @@ import sys
 import time
 from pathlib import Path
 
-# Garante que a raiz do repositório esteja no sys.path para execução direta do script
+# Put the repo root on sys.path so the script can be run directly
 PROJECT_ROOT = str(Path(__file__).resolve().parent.parent.parent)
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)

@@ -14,8 +14,7 @@ DEFAULT_GROUND_TRUTH_PATH = os.path.join(
 
 class CaseEvaluator:
     """
-    Experimental evaluation engine for the metrics.
-    Compares the case folder produced by WKrawler against the annotated oracle (ground_truth.json).
+    Compares a case folder produced by WKrawler with the annotated oracle (ground_truth.json).
     Computes:
       - Page coverage (Cp) and attachment coverage (Ca);
       - Confusion matrix per entity type (TP, FP, FN);
@@ -64,7 +63,7 @@ class CaseEvaluator:
             with open(meta_path, encoding="utf-8") as f:
                 metadata = json.load(f)
 
-        # 1. Coleta das URLs de Páginas Capturadas
+        # Collect the captured page URLs
         captured_page_paths: set[str] = set()
         captured_entities_by_type: dict[str, set[str]] = {
             "cpfs": set(),
@@ -92,7 +91,7 @@ class CaseEvaluator:
             "addresses": set(),
         }
 
-        # Extração via Planilha Excel (investigation_report.xlsx)
+        # Read from the Excel workbook (investigation_report.xlsx)
         if os.path.exists(excel_path):
             wb = openpyxl.load_workbook(excel_path, data_only=True)
             if "Geral" in wb.sheetnames:
@@ -131,13 +130,13 @@ class CaseEvaluator:
                 for row in sheet_art.iter_rows(min_row=2, values_only=True):
                     if len(row) >= 3:
                         _, art_type_raw, art_val = row[0], str(row[1] or ""), str(row[2] or "").strip()
-                        # Remove sufixo de parte (Parte 1/N)
+                        # Strip the part suffix (Parte 1/N)
                         art_type_clean = re.sub(r"\s*\(Parte\s+\d+/\d+\)", "", art_type_raw).strip()
                         target_key = type_map.get(art_type_clean)
                         if target_key and art_val:
                             captured_entities_by_type[target_key].add(art_val)
 
-        # Complementa leitura via relatório TXT para e-mails, telefones e usernames
+        # Also read the TXT report for emails, phones and usernames
         if os.path.exists(txt_path):
             with open(txt_path, encoding="utf-8", errors="ignore") as f:
                 txt_content = f.read()
@@ -175,7 +174,7 @@ class CaseEvaluator:
                         if h.strip():
                             captured_entities_by_type["password_hashes"].add(h.strip())
 
-        # 2. Coleta de Anexos Baixados
+        # Collect the downloaded attachments
         downloaded_attachments: set[str] = set()
         if os.path.exists(files_dir):
             for fname in os.listdir(files_dir):
@@ -184,7 +183,7 @@ class CaseEvaluator:
                     clean_name = re.sub(r"^req_\d+_", "", fname)
                     downloaded_attachments.add(f"/files/{clean_name}")
 
-        # 3. Consolidação dos Dados do Oráculo
+        # Gather the oracle data
         oracle_pages = self.oracle.get("pages", {})
         expected_page_paths: set[str] = set(oracle_pages.keys())
         expected_attachments: set[str] = set()
@@ -213,7 +212,7 @@ class CaseEvaluator:
                     for d_val in d_list:
                         all_decoys.add(str(d_val).strip())
 
-        # 4. Cálculo das Métricas de Cobertura
+        # Compute coverage
         total_expected_pages = len(expected_page_paths)
         valid_captured_pages = captured_page_paths & expected_page_paths
         page_coverage = (
@@ -226,7 +225,7 @@ class CaseEvaluator:
             (len(valid_downloaded_att) / total_expected_att) * 100.0 if total_expected_att > 0 else 100.0
         )
 
-        # 5. Cálculo das Métricas de Extração (Precisão, Revocação, F1)
+        # Compute extraction metrics (precision, recall, F1)
         entity_metrics: dict[str, dict[str, Any]] = {}
         total_tp = 0
         total_fp = 0
@@ -236,7 +235,7 @@ class CaseEvaluator:
             exp_set = expected_entities_by_type[ent_type]
             cap_set = {self._canonical(ent_type, v) for v in captured_entities_by_type[ent_type]}
 
-            # Tratamento especial para PGP (presença de bloco)
+            # PGP is special: only the presence of a block is checked
             if ent_type == "pgp_keys":
                 has_exp_pgp = bool(exp_set)
                 has_cap_pgp = bool(cap_set)
@@ -276,7 +275,7 @@ class CaseEvaluator:
             else 0.0
         )
 
-        # 6. Avaliação de Rejeição de Decoys
+        # Check how many decoys were rejected
         all_captured_values = set()
         for s in captured_entities_by_type.values():
             all_captured_values.update(s)

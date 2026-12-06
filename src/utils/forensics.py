@@ -85,22 +85,22 @@ class ForensicUtils:
 
     @classmethod
     def calculate_sha256(cls, file_path: str) -> str:
-        """Calcula hash SHA-256 de um arquivo."""
+        """Computes the SHA-256 hash of a file."""
         return cls._hasher.hash_file(file_path, "sha256")
 
     @staticmethod
     def create_case_structure(base_dir: str, domain: str) -> dict[str, str]:
-        """Cria pastas do caso pericial."""
+        """Creates the case folders."""
         return ProvenanceCollector.create_case_structure(base_dir, domain)
 
     @staticmethod
     def save_metadata(case_path: str, metadata: dict[str, Any]) -> None:
-        """Grava metadata.json na raiz do caso."""
+        """Writes metadata.json in the case root."""
         ProvenanceCollector.save_metadata(case_path, metadata)
 
     @classmethod
     def update_integrity_manifest(cls, evidence_dir: str) -> None:
-        """Atualiza os manifestos de integridade physical na pasta evidence/."""
+        """Updates the integrity manifests in evidence/."""
         tracker = CaseIntegrityTracker(evidence_dir, hasher=cls._hasher)
         tracker.flush_manifests()
 
@@ -121,7 +121,7 @@ class ForensicUtils:
         tsr_path: str | None = None,
         ca_file: str | None = None,
     ) -> dict[str, Any]:
-        """Valida a integridade do Carimbo do Tempo (TSA RFC 3161)."""
+        """Checks the integrity of the timestamp (TSA RFC 3161)."""
         evidence_dir = Path(manifest_path).parent
         actual_tsr = tsr_path or str(evidence_dir / "integrity.sha256.tsr")
         return cls._tsa_client.verify_timestamp_details(manifest_path, actual_tsr, ca_file)
@@ -151,7 +151,7 @@ class ForensicUtils:
         sig_path: str,
         trusted_pubkey_path: str | None = None,
     ) -> bool:
-        """Valida em três etapas a integridade e proveniência de um caso pericial."""
+        """Checks the integrity and provenance of a case in three steps."""
         return cls._auditor.audit_case(
             case_or_manifest_path=manifest_path,
             sig_path=sig_path,

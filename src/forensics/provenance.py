@@ -103,7 +103,7 @@ class ProvenanceCollector:
         if formatted_proxy:
             cmd.extend(["--proxy", formatted_proxy])
 
-        # 1. Consulta à API oficial do Tor Project
+        # First try the Tor Project API
         cmd_tor = [*cmd, "https://check.torproject.org/api/ip"]
         try:
             process = await asyncio.create_subprocess_exec(
@@ -127,7 +127,7 @@ class ProvenanceCollector:
         except Exception as err:
             logger.debug("Tor check API failed: %s", err)
 
-        # 2. Fallback para serviço público de IP
+        # Fall back to a public IP service
         cmd_fallback = [*cmd, "https://api.ipify.org?format=json"]
         try:
             process = await asyncio.create_subprocess_exec(
@@ -249,7 +249,7 @@ class ProvenanceCollector:
 
     @staticmethod
     def save_metadata(case_path: str | Path, metadata: dict[str, Any]) -> None:
-        """Salva metadata.json na raiz da pasta do caso pericial."""
+        """Saves metadata.json in the root of the case folder."""
         out_file = Path(case_path) / "metadata.json"
         with open(out_file, "w", encoding="utf-8") as f:
             json.dump(metadata, f, indent=4, ensure_ascii=False)

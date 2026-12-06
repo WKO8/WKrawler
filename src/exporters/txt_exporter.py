@@ -47,7 +47,7 @@ class TxtReportExporter(IReportExporter):
                             f"    - '{term}': {count} ocorrências\n" for term, count in found_terms.items()
                         )
 
-                    # Documentos de Identificação Civil
+                    # Civil ID documents
                     id_keys = [
                         ("cpfs", "CPF (Brasil)"),
                         ("ssns", "Social Security Number - SSN (EUA)"),

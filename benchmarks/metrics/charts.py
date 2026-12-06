@@ -1,4 +1,4 @@
-"""Figures for the article, drawn from the measurement files (never from typed-in numbers).
+"""Figures for the report, drawn from the measurement files (never from typed-in numbers).
 
 Standard used for every figure (follow it for new ones):
 - two categorical colours, validated with the dataviz palette script: blue #257de0 and orange #f47230;
@@ -6,7 +6,7 @@ Standard used for every figure (follow it for new ones):
 - thin horizontal bars, 2 px white gap, no top/right frame, light grid, direct value labels
   (the orange fails 3:1 contrast on white, so the labels are mandatory);
 - median with the interquartile range as whisker; a log scale where values span orders of magnitude;
-- PNG (300 dpi, for the article) and SVG (vector) side by side.
+- PNG (300 dpi, for print) and SVG (vector) side by side.
 
 Usage (matplotlib is in .venv-compare):
     .venv-compare/bin/python -m benchmarks.metrics.charts --run measurements/<dir> [--out measurements/<dir>/figures]

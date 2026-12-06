@@ -22,7 +22,7 @@ class LabTorServiceManager:
         self.onion_url: str | None = None
 
     def start(self, timeout: int = 60) -> str | None:
-        # Verifica se o binário do tor está disponível
+        # Check that the tor binary is available
         if not shutil.which("tor"):
             print(
                 "[!] Aviso: Binário 'tor' não encontrado no PATH do sistema. Serviço Onion não será iniciado."
@@ -62,7 +62,7 @@ class LabTorServiceManager:
             print(f"[!] Falha ao iniciar processo Tor: {e}")
             return None
 
-        # Aguarda a criação do arquivo hostname
+        # Wait for the hostname file to be created
         hostname_path = os.path.join(self.hs_dir, "hostname")
         start_time = time.time()
         print(f"[*] Aguardando bootstrap do Tor e geração do endereço .onion (timeout: {timeout}s)...")

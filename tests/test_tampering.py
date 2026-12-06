@@ -243,7 +243,7 @@ def test_vector_7_untrusted_public_key_substitution(clean_case, tmp_path, capsys
         "A detecção deveria ocorrer na fixação da chave pública confiável."
     )
 
-    # Controle: com a chave pública legítima do caso como confiável, a auditoria é aprovada.
+    # Control: with the case's real public key as the trusted one, the audit passes.
     is_valid_control = ForensicUtils.verify_integrity_seal(
         manifest_path=clean_case["manifest"],
         sig_path=clean_case["sig"],

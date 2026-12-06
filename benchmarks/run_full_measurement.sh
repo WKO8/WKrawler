@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs, in order and in a single command, every test and measurement for the final article.
+# Runs, in order and in a single command, every test and measurement.
 # Usage: bash benchmarks/run_full_measurement.sh [REPS]      (default REPS=30)
 # Output: measurements/<UTC timestamp>/  (nothing is written outside it, besides ~/.cache).
 set -u

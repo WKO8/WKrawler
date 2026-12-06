@@ -24,10 +24,10 @@ class PageData(BaseModel):
     cpfs: set[str] = Field(default_factory=set)
     ssns: set[str] = Field(default_factory=set)  # USA (Social Security Number)
     dnis: set[str] = Field(default_factory=set)  # Espanha (DNI / NIE)
-    codice_fiscale: set[str] = Field(default_factory=set)  # Itália
+    codice_fiscale: set[str] = Field(default_factory=set)  # Italy
     ninos: set[str] = Field(default_factory=set)  # Reino Unido (NINO)
-    snils: set[str] = Field(default_factory=set)  # Rússia (СНИЛС)
-    inns: set[str] = Field(default_factory=set)  # Rússia (ИНН)
+    snils: set[str] = Field(default_factory=set)  # Russia (СНИЛС)
+    inns: set[str] = Field(default_factory=set)  # Russia (ИНН)
     usernames: set[str] = Field(default_factory=set)
     names: set[str] = Field(default_factory=set)
     addresses: set[str] = Field(default_factory=set)

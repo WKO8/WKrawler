@@ -109,11 +109,11 @@ class CaseIntegrityTracker:
             return rel_path in self.hashes
 
     def flush_manifests(self) -> None:
-        """Grava os arquivos integrity.sha256 e integrity.sha512 de forma ordenada."""
+        """Writes integrity.sha256 and integrity.sha512, with the entries sorted."""
         manifest_256 = os.path.join(self.evidence_dir, "integrity.sha256")
         manifest_512 = os.path.join(self.evidence_dir, "integrity.sha512")
 
-        # Garante inclusão de arquivos criados fora do tracker
+        # Include files that were created outside the tracker
         for root, _, filenames in os.walk(self.evidence_dir):
             for filename in sorted(filenames):
                 if filename in IGNORED_EVIDENCE_FILES:

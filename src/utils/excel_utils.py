@@ -5,10 +5,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
-# Caracteres de controle ASCII proibidos pelo padrão OpenXML/Excel (exceto \t, \n, \r)
+# ASCII control characters that OpenXML/Excel does not allow (except \t, \n, \r)
 ILLEGAL_EXCEL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x84\x86-\x9f]")
 
-# Limite de segurança de caracteres por célula no Excel (teto máximo oficial é 32.767)
+# Safe character limit per Excel cell (the official maximum is 32,767)
 SAFE_EXCEL_CELL_LIMIT = 30000
 
 

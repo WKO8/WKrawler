@@ -19,7 +19,7 @@ class LabCorpusHTTPHandler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*args, directory=CORPUS_DIR, **kwargs)
 
     def do_GET(self):
-        # Endpoint de API dinâmica consumido pela página dynamic_spa.html
+        # Dynamic API endpoint used by dynamic_spa.html
         if self.path == "/api/dynamic-data":
             data = {
                 "email": "spa.analyst@cyberonelab.org",
@@ -38,19 +38,19 @@ class LabCorpusHTTPHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(content)
             return
 
-        # Redirecionamento da raiz para /index.html
+        # Redirect the root to /index.html
         if self.path in ("", "/"):
             self.path = "/index.html"
 
         return super().do_GET()
 
     def end_headers(self):
-        # Permite CORS para inspeção pericial
+        # Allow CORS so the page can be inspected from other origins
         self.send_header("Access-Control-Allow-Origin", "*")
         super().end_headers()
 
     def log_message(self, format, *args):
-        # Permite suprimir logs barulhentos quando executado via pytest
+        # Lets the noisy logs be turned off when running under pytest
         if os.getenv("WKRAWLER_LAB_QUIET", "0") == "1":
             return
         sys.stderr.write(f"[LabServer] {self.address_string()} - {format % args}\n")
@@ -70,7 +70,7 @@ class LabServerManager:
 
     def start(self, wait_ready: bool = True) -> int:
         self.server = ThreadedTCPServer((self.host, self.port), LabCorpusHTTPHandler)
-        self.port = self.server.server_address[1]  # Permite porta 0 (efêmera)
+        self.port = self.server.server_address[1]  # Port 0 means the OS picks a free port
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         print(f"[+] Servidor HTTP do Laboratório em execução em: http://{self.host}:{self.port}")

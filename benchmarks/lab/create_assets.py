@@ -6,7 +6,7 @@ def create_sample_files(base_dir: str):
     os.makedirs(files_dir, exist_ok=True)
 
     png_path = os.path.join(files_dir, "sample_image.png")
-    # PNG 1x1 pixel RGBA válido
+    # valid 1x1 RGBA PNG
     png_bytes = (
         b"\x89PNG\r\n\x1a\n"
         b"\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15c4"
@@ -17,7 +17,7 @@ def create_sample_files(base_dir: str):
         f.write(png_bytes)
 
     pdf_path = os.path.join(files_dir, "sample_doc.pdf")
-    # PDF 1.4 minimal e válido
+    # minimal valid PDF 1.4
     pdf_content = (
         b"%PDF-1.4\n"
         b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"

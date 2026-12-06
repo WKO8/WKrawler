@@ -86,7 +86,7 @@ class PlaywrightEngine(ICrawlEngine):
                     timezone_id="UTC",
                 )
 
-                # Carregar cookies do arquivo Netscape se existir
+                # Load cookies from the Netscape file, if there is one
                 if self.cookie_jar and await asyncio.to_thread(os.path.exists, self.cookie_jar):
                     netscape_cookies = CookieManager.parse_netscape_cookies(self.cookie_jar)
                     pw_cookies = []
@@ -142,7 +142,7 @@ class PlaywrightEngine(ICrawlEngine):
                 if screenshot_path:
                     await page.screenshot(path=screenshot_path, full_page=True)
 
-                # Atualizar cookiejar Netscape com novos cookies de sessão
+                # Update the Netscape cookie jar with the new session cookies
                 if self.cookie_jar:
                     ctx_cookies = await context.cookies()
                     netscape_list = []

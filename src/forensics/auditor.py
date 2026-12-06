@@ -91,7 +91,7 @@ class CaseAuditor(ICaseAuditor):
         with open(pub_key_path, "w", encoding="utf-8") as f:
             f.write(pem_pub)
 
-        # Assinatura digital assimétrica sobre o conteúdo do manifesto
+        # Asymmetric signature over the manifest content
         signature_bytes = signer.sign(content)
         signature_b64 = base64.b64encode(signature_bytes).decode("utf-8")
         signature_hex = signature_bytes.hex()
@@ -131,9 +131,9 @@ class CaseAuditor(ICaseAuditor):
         trusted_pubkey_path: str | Path | None = None,
         ts_cert_path: str | Path | None = None,
     ) -> bool:
-        """Executa auditoria em 3 etapas de um caso de evidências periciais.
+        """Audits an evidence case in 3 steps.
 
-        Suporta tanto o caminho da pasta do caso quanto (manifest_path, sig_path).
+        Accepts either the case folder path or (manifest_path, sig_path).
         """
         target_path = Path(case_or_manifest_path)
         if target_path.is_file():
@@ -155,7 +155,7 @@ class CaseAuditor(ICaseAuditor):
             )
             return False
 
-        # ETAPA 1: Verificação Física dos Arquivos
+        # Step 1: check the files on disk
         print("[*] Etapa 1/3: Verificando integridade física dos arquivos de evidência...")
         expected_hashes: dict[str, str] = {}
         try:
@@ -204,7 +204,7 @@ class CaseAuditor(ICaseAuditor):
             "[+] Etapa 1/3 Concluída com Sucesso: Todos os arquivos físicos coincidem 100% com o manifesto."
         )
 
-        # ETAPA 2: Validação da Assinatura Digital Assimétrica Ed25519
+        # Step 2: check the Ed25519 signature
         print("[*] Etapa 2/3: Validando selo de Assinatura Digital Assimétrica Ed25519...")
         ed25519_ok = False
         try:
@@ -259,7 +259,7 @@ class CaseAuditor(ICaseAuditor):
             print(f"[!] Falha na verificação da assinatura Ed25519 (Etapa 2): {err}")
             return False
 
-        # ETAPA 3: Validação da Cadeia de Certificados TSA RFC 3161
+        # Step 3: check the RFC 3161 TSA certificate chain
         print("[*] Etapa 3/3: Validando Carimbo do Tempo e Cadeia de Certificados TSA RFC 3161...")
         tsr_path = evidence_dir / "integrity.sha256.tsr"
         if tsr_path.is_file():

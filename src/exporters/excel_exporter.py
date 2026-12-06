@@ -1,6 +1,6 @@
 """Excel Multi-Tab Report Exporter with Cell Overflow Protection.
 
-Generates comprehensive 5-tab forensic workbooks using OpenPyXL:
+Generates 5-tab forensic workbooks using OpenPyXL:
 1. Geral: Quantitative page-by-page overview
 2. Repetições: Inverted index entity frequency ranking
 3. Rastreabilidade: Shortest path click traversal
@@ -34,7 +34,7 @@ class ExcelReportExporter(IReportExporter):
     def export(self, graph: Any, output_path: str, **kwargs: Any) -> None:
         """Export the crawler graph and inverted index to an Excel workbook."""
         try:
-            # 1. Aba: Visão Geral (Resumo Executivo Quantitativo & Estruturado)
+            # Tab 1: Overview (summary counts)
             nodes_data = []
             for node, data in graph.graph.nodes(data=True):
                 files_meta = data.get("downloaded_files_metadata", [])
@@ -84,7 +84,7 @@ class ExcelReportExporter(IReportExporter):
 
             df_overview = pd.DataFrame(nodes_data) if nodes_data else pd.DataFrame(columns=["URL"])
 
-            # 2. Aba: Ranking de Repetições
+            # Tab 2: Repetition ranking
             repetition_data = []
             for item, urls in graph.inverted_index.items():
                 if len(urls) > 1:
@@ -106,7 +106,7 @@ class ExcelReportExporter(IReportExporter):
             else:
                 df_repetition = pd.DataFrame(columns=["Dado Extraído", "Ocorrências", "URLs"])
 
-            # 3. Aba: Rastreabilidade (Caminho de Cliques)
+            # Tab 3: Traceability (click path)
             path_data = []
             root_nodes = [n for n, d in graph.graph.in_degree() if d == 0]
             if root_nodes:
@@ -269,7 +269,7 @@ class ExcelReportExporter(IReportExporter):
                 else pd.DataFrame(columns=["Página Origem", "Tipo de Artefato", "Valor / Conteúdo"])
             )
 
-            # Gravação segura via openpyxl
+            # Save with openpyxl
             with pd.ExcelWriter(output_path, engine="openpyxl") as writer:
                 df_overview.to_excel(writer, sheet_name="Geral", index=False)
                 df_repetition.to_excel(writer, sheet_name="Repetições", index=False)

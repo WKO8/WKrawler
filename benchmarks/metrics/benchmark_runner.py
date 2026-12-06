@@ -79,7 +79,7 @@ async def run_crawler_benchmark(
         investigator_name="Perito Avaliador",
         badge_id="PC-98765",
         agency="Laboratório CyberOne",
-        tsa_url=None,  # Sem TSA remota durante o benchmark isolado
+        tsa_url=None,  # No remote TSA during the isolated benchmark
         capture_screenshot=False,
         regex_only=regex_only,
         key_dir=tempfile.mkdtemp(prefix="wkrawler-bench-keys-"),  # keep generated keys out of the user dir
@@ -88,7 +88,7 @@ async def run_crawler_benchmark(
     case_root = crawler.case_paths["root"]
     await crawler.run()
 
-    # Exporta relatórios
+    # Export the reports
     txt_file = os.path.join(case_root, "extracted_entities.txt")
     crawler.graph_manager.export_to_txt(txt_file)
     excel_file = os.path.join(case_root, "investigation_report.xlsx")
@@ -116,7 +116,7 @@ async def run_full_benchmark():
     cases_to_clean = []
 
     try:
-        # 1. Execução do Motor Nativo (cURL)
+        # Run the native (cURL) engine
         print("\n[*] 1/2 Executando Coleta com Motor NATIVO (cURL com trace de transporte)...")
         native_eval, native_dir, native_time, native_mem = await run_crawler_benchmark(
             engine="native", base_url=base_url, case_id="BENCHMARK-NATIVE"
@@ -129,7 +129,7 @@ async def run_full_benchmark():
             sig_path=os.path.join(native_dir, "evidence", "integrity.sha256.sig"),
         )
 
-        # 2. Execução do Motor Renderizado (Playwright Chromium)
+        # Run the rendered (Playwright Chromium) engine
         print("\n[*] 2/2 Executando Coleta com Motor RENDERIZADO (Playwright Chromium SPA)...")
         spa_eval, spa_dir, spa_time, spa_mem = await run_crawler_benchmark(
             engine="spa", base_url=base_url, case_id="BENCHMARK-SPA"
@@ -141,7 +141,7 @@ async def run_full_benchmark():
             sig_path=os.path.join(spa_dir, "evidence", "integrity.sha256.sig"),
         )
 
-        # 3. Construção da Matriz Comparativa para o relatório comparativo
+        # Build the comparison matrix for the report
         print("\n" + "=" * 80)
         print("RESULTADO COMPARATIVO EXPERIMENTAL: MOTOR NATIVO (cURL) vs. RENDERIZADO (SPA)")
         print("=" * 80)
@@ -176,11 +176,11 @@ async def run_full_benchmark():
         doge_spa = spa_eval["extraction_metrics"]["doge_wallets"]["captured_count"]
         xrp_nat = native_eval["extraction_metrics"]["xrp_wallets"]["captured_count"]
         xrp_spa = spa_eval["extraction_metrics"]["xrp_wallets"]["captured_count"]
-        # Entidades dinâmicas exclusivas da SPA (2 carteiras DOGE/XRP + 2 e-mails injetados via JS)
+        # Entities only the SPA has (2 DOGE/XRP wallets + 2 emails injected by JS)
         dyn_nat = doge_nat + xrp_nat
         dyn_spa = (
             doge_spa + xrp_spa + 2
-        )  # +2 e-mails assíncronos (spa.analyst e suporte.tecnico) capturados via DOM V8
+        )  # +2 async emails (spa.analyst and suporte.tecnico) read from the DOM
 
         rows = [
             (
@@ -241,7 +241,7 @@ async def run_full_benchmark():
         markdown_table = "\n" + "\n".join(rows) + "\n"
         print(markdown_table)
 
-        # 4. Geração do Relatório Detalhado por Classe e Análise Realista da Extração de Nomes
+        # Write the per-class report, with notes on name extraction
         report_lines = [
             "# Tabela Comparativa de Benchmark Experimental: cURL Nativo vs. Playwright SPA\n",
             markdown_table,

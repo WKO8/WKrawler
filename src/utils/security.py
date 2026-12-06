@@ -1,4 +1,4 @@
-"""Security and OPSEC utilities: User-Agents, HTTP Headers, and Anti-Ban Jitter."""
+"""Security and OPSEC utilities: User-Agents, HTTP headers and request jitter."""
 
 from __future__ import annotations
 

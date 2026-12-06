@@ -237,7 +237,7 @@ async def main():
     try:
         await crawler.run()
 
-        # Exportação dos relatórios (TXT e Excel)
+        # Export the reports (TXT and Excel)
         txt_results_file = os.path.join(crawler.case_paths["root"], "extracted_entities.txt")
         crawler.graph_manager.export_to_txt(txt_results_file)
 

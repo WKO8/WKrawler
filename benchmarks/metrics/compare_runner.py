@@ -7,7 +7,7 @@ Per repetition: a fresh process (or container), the machine settled first, wall 
 the whole tool run. Memory: for local processes, the peak PSS of the whole process tree (same as the
 WKrawler measurement); for containers, the peak ``anon`` memory of the container's cgroup (PSS does not
 exist across the container boundary), plus the cgroup's ``memory.peak``. The two are not the same
-quantity and the article must say so.
+quantity and the report must say so.
 
 Usage:
     .venv-compare/bin/python -m benchmarks.metrics.compare_runner --out measurements/<dir>/compare --reps 30

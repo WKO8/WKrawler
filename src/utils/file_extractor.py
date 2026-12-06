@@ -178,7 +178,7 @@ class FileExtractor:
                 "message": str(err),
             }
 
-        # Extração dos metadados EXIF
+        # Extract the EXIF metadata
         raw_exif_data = await cls.extract_exiftool_metadata(dest_path)
 
         try:

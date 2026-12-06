@@ -1,4 +1,4 @@
-"""Comprehensive forensic entity extractor for open-source and darknet intelligence (OSINT/DFIR).
+"""Forensic entity extractor for OSINT/DFIR on open web and dark net pages.
 
 Extracts and validates emails, phones, civil IDs, cryptocurrency addresses,
 PGP keys, Onion v3 addresses, SSH keys, password hashes, and social usernames.
@@ -52,7 +52,7 @@ class ForensicEntityExtractor(IEntityExtractor):
     # date, phone or CNPJ: the two check digits keep the false-positive rate near 1 in 100.
     CPF_LOOSE_REGEX = re.compile(r"(?<![\w.+/-])(?<!\+\d )(?<!\+\d\d )(?<!\+\d\d\d )\d{3}[. -]?\d{3}[. -]?\d{3}[. -]?\d{2}(?![\w]|[.,/-]\d)")
 
-    # Documentos de Identificação Civil Internacional
+    # International civil ID documents
     SSN_REGEX = re.compile(r"(?<![\w-])(?!000|666|9\d{2})\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?![\w]|[-.]\d)")
     # A single space or dot between the 3-2-4 groups: it still has to pass the SSA rules.
     SSN_SPACED_REGEX = re.compile(
