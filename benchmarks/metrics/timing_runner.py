@@ -193,7 +193,7 @@ def run_worker_process(
     if artifacts:
         cmd += ["--artifacts", artifacts]
     started = time.perf_counter()
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=os.environ.copy())
     sampler = TreeSampler(proc.pid)
     sampler.start()
     stdout, stderr = proc.communicate()
@@ -283,6 +283,7 @@ def parent_main(args: argparse.Namespace) -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     tsa_url = None if args.tsa_url.lower() == "none" else args.tsa_url
+    os.environ["WKRAWLER_JITTER"] = args.jitter  # inherited by every worker process
     engines = [e for e in args.engines.split(",") if e]
 
     if tsa_url:
@@ -313,6 +314,7 @@ def parent_main(args: argparse.Namespace) -> int:
         "pause_s": args.pause,
         "load_threshold": args.load_threshold,
         "cpu_count": os.cpu_count(),
+        "jitter": args.jitter,
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     records: list[dict[str, Any]] = []
@@ -364,6 +366,8 @@ def main() -> int:
     parser.add_argument("--pause", type=float, default=5.0, help="pausa entre execuções (s)")
     parser.add_argument("--load-threshold", type=float, default=1.0)
     parser.add_argument("--max-wait", type=float, default=90.0)
+    parser.add_argument("--jitter", choices=("on", "off"), default="on",
+                        help="'off' = modo de benchmark: sem o atraso aleatório anti-bloqueio (WKRAWLER_JITTER=off)")
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--engine", default="native")
     parser.add_argument("--url", default="")

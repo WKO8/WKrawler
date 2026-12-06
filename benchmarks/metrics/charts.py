@@ -54,6 +54,7 @@ def _save(fig: plt.Figure, out: Path, name: str) -> None:
     out.mkdir(parents=True, exist_ok=True)
     fig.savefig(out / f"{name}.png", dpi=300, bbox_inches="tight")
     fig.savefig(out / f"{name}.svg", bbox_inches="tight")
+    fig.savefig(out / f"{name}.pdf", bbox_inches="tight")
     plt.close(fig)
     print(f"[+] {out / name}.png/.svg")
 
@@ -62,62 +63,65 @@ def _num(x: float, decimals: int = 1) -> str:
     return f"{x:.{decimals}f}".replace(".", ",")
 
 
-def _bars(ax: plt.Axes, rows: list[dict[str, Any]], key: str, unit: str, log: bool) -> None:
-    """Dot (median) with interquartile range, sorted by value; ``rows`` carry label, median, q1, q3 and a ``ours`` flag."""
-    rows = sorted(rows, key=lambda r: r[key]["median"], reverse=True)
+def _bars(ax: plt.Axes, rows: list[dict[str, Any]], key: str, unit: str, fs: float = 8.5) -> None:
+    """Dot (median) with interquartile range. ``rows`` arrive already ordered (the same order in every panel)."""
     ys = range(len(rows))
     for y, r in zip(ys, rows):
         st = r[key]
         color = BLUE if r["ours"] else ORANGE
         ax.hlines(y, ax.get_xlim()[0], st["median"], color=GRID, linewidth=1.0, zorder=1)
         ax.plot([st["q1"], st["q3"]], [y, y], color=color, linewidth=3, solid_capstyle="butt", zorder=2)
-        ax.plot(st["median"], y, "o", markersize=10, color=color, markeredgecolor="white", markeredgewidth=2, zorder=3)
-        ax.text(max(st["q3"], st["median"]) * (1.25 if log else 1.0) + (0 if log else ax.get_xlim()[1] * 0.01), y,
-                f"{_num(st['median'], 2 if st['median'] < 10 else 1)} {unit}", va="center", fontsize=9, color=INK)  # fmt: skip
+        ax.plot(st["median"], y, "o", markersize=8, color=color, markeredgecolor="white", markeredgewidth=1.5, zorder=3)
+        m = st["median"]
+        txt = _num(m, 2 if m < 10 else (1 if m < 100 else 0))
+        ax.text(max(st["q3"], m) * 1.35, y, f"{txt} {unit}", va="center", fontsize=fs, color=INK)
     ax.set_yticks(list(ys))
-    ax.set_yticklabels([r["label"] for r in rows])
+    ax.set_yticklabels([r["label"] for r in rows], fontsize=fs)
     ax.invert_yaxis()
-    if log:
-        ax.set_xscale("log")
+    ax.set_xscale("log")
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
+    ax.tick_params(axis="x", labelsize=fs)
 
 
-def fig_time_memory(timing: dict[str, Any], compare: dict[str, Any], out: Path) -> None:
+def fig_time_memory(
+    timing: dict[str, Any], compare: dict[str, Any], out: Path, timing_nojitter: dict[str, Any] | None = None
+) -> None:
     def st(block: dict[str, Any], metric: str) -> dict[str, float]:
         m = block["metrics"][metric]
         return {"median": m["median"], "q1": m["q1"], "q3": m["q3"]}
 
     rows = [
         {"label": "WKrawler cURL", "ours": True, "t": st(timing["native"], "t_total_s"), "m": st(timing["native"], "peak_pss_tree_mb")},
-        {"label": "WKrawler SPA (Chromium)", "ours": True, "t": st(timing["spa"], "t_total_s"), "m": st(timing["spa"], "peak_pss_tree_mb")},
+        {"label": "WKrawler SPA", "ours": True, "t": st(timing["spa"], "t_total_s"), "m": st(timing["spa"], "peak_pss_tree_mb")},
     ]  # fmt: skip
-    names = {"wget": "Wget (WARC)", "scrapy": "Scrapy", "browsertrix": "Browsertrix (Chromium)"}
+    if timing_nojitter:
+        rows += [
+            {"label": "WKrawler cURL (sem jitter)", "ours": True, "t": st(timing_nojitter["native"], "t_total_s"), "m": st(timing_nojitter["native"], "peak_pss_tree_mb")},
+            {"label": "WKrawler SPA (sem jitter)", "ours": True, "t": st(timing_nojitter["spa"], "t_total_s"), "m": st(timing_nojitter["spa"], "peak_pss_tree_mb")},
+        ]  # fmt: skip
+    names = {"wget": "Wget (WARC)", "scrapy": "Scrapy", "browsertrix": "Browsertrix"}
     for tool, label in names.items():
         if tool in compare:
             rows.append({"label": label, "ours": False, "t": st(compare[tool], "wall_s"), "m": st(compare[tool], "peak_mem_mb")})
+    rows.sort(key=lambda r: r["t"]["median"])  # one order for both panels, otherwise the shared labels would not match
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
-    for ax in (a1, a2):
-        ax.set_xlim(0.01, 80) if ax is a1 else ax.set_xlim(3, 4000)
-    _bars(a1, rows, "t", "s", log=True)
-    _bars(a2, rows, "m", "MB", log=True)
-    a1.set_title("Tempo de execução (mediana e intervalo interquartil)", fontsize=10, loc="left")
-    a2.set_title("Pico de memória (mediana e intervalo interquartil)", fontsize=10, loc="left")
-    a1.set_xlabel("segundos (escala logarítmica)")
-    a2.set_xlabel("megabytes (escala logarítmica)")
+    # drawn at the printed size (about 16 cm), so the fonts are the real ones
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.3, fig_h := 0.3 * len(rows) + 1.75), sharey=True, gridspec_kw={"wspace": 0.08})
+    a1.set_xlim(0.01, 300)
+    a2.set_xlim(3, 15000)
+    _bars(a1, rows, "t", "s")
+    _bars(a2, rows, "m", "MB")
+    a1.set_title("Tempo de execução", fontsize=9.5, loc="left")
+    a2.set_title("Pico de memória", fontsize=9.5, loc="left")
+    a1.set_xlabel("segundos (escala log.)", fontsize=8.5)
+    a2.set_xlabel("megabytes (escala log.)", fontsize=8.5)
     fig.legend(
-        handles=[Patch(color=BLUE, label="WKrawler: coleta, extração, selamento e carimbo RFC 3161"), Patch(color=ORANGE, label="Outras ferramentas: apenas coleta")],
-        loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.08),
+        handles=[Patch(color=BLUE, label="WKrawler (inclui extração, selamento e carimbo)"), Patch(color=ORANGE, label="Outras ferramentas (só coleta)")],
+        loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.05 / fig_h), fontsize=8.5,
     )  # fmt: skip
-    fig.text(
-        0.5, -0.17,
-        "Memória: PSS da árvore de processos (WKrawler); RSS máximo (Wget, Scrapy); memória anônima do container (Browsertrix). "
-        "Grandezas próximas, não idênticas.",
-        ha="center", fontsize=8, color=MUTED,
-    )  # fmt: skip
-    fig.tight_layout()
+    fig.subplots_adjust(left=0.31, right=0.99, top=1 - 0.35 / fig_h, bottom=0.9 / fig_h)  # explicit margins: tight_layout ignores the legend
     _save(fig, out, "fig_tempo_memoria")
 
 
@@ -181,25 +185,86 @@ def fig_baseline(run: Path, out: Path) -> None:
     f = run / "baseline_regex_only.md"
     if not f.exists():
         return
-    rows = sorted(_baseline_rows(f), key=lambda r: r["p_regex"], reverse=True)
-    fig, ax = plt.subplots(figsize=(8, 9.5))
-    h = 0.38
+    # classes at 1.00 in both versions say nothing about the validators: they are left out (the caption lists them)
+    rows = sorted((r for r in _baseline_rows(f) if min(r["p_full"], r["p_regex"]) < 0.995 or abs(r["p_full"] - r["p_regex"]) > 0.005),
+                  key=lambda r: r["p_regex"], reverse=True)
+    # printed at about 14 cm wide, so the figure is drawn at that size and the fonts are the real ones
+    fig, ax = plt.subplots(figsize=(5.8, 0.28 * len(rows) + 1.2))
+    h = 0.4
     for y, r in enumerate(rows):
         ax.barh(y - h / 2, r["p_full"], height=h, color=BLUE, edgecolor="white", linewidth=2)
         ax.barh(y + h / 2, r["p_regex"], height=h, color=ORANGE, edgecolor="white", linewidth=2)
-        ax.text(r["p_full"] + 0.01, y - h / 2, _num(r["p_full"], 2), va="center", fontsize=8)
-        ax.text(r["p_regex"] + 0.01, y + h / 2, _num(r["p_regex"], 2), va="center", fontsize=8)
+        # label only what differs from 1.00; equal bars get one label, so labels never overlap
+        if abs(r["p_full"] - r["p_regex"]) < 0.005:
+            if r["p_full"] < 0.995:
+                ax.text(r["p_full"] + 0.01, y, _num(r["p_full"], 2), va="center", fontsize=9.5)
+        elif r["p_regex"] < 0.995:
+            ax.text(r["p_regex"] + 0.01, y + h / 2, _num(r["p_regex"], 2), va="center", fontsize=9.5)
     ax.set_yticks(range(len(rows)))
-    ax.set_yticklabels([r["cls"] for r in rows])
+    ax.set_yticklabels([CLASS_LABELS.get(r["cls"], r["cls"]) for r in rows], fontsize=10)
+    ax.tick_params(axis="x", labelsize=10)
     ax.invert_yaxis()
     ax.set_xlim(0, 1.12)
-    ax.set_xlabel("precisão (a revocação é a mesma nas duas versões)")
+    ax.set_xlabel("precisão", fontsize=10)
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
-    ax.legend(handles=[Patch(color=BLUE, label="WKrawler completo (com validadores)"), Patch(color=ORANGE, label="Só expressões regulares")], loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=2, frameon=False)  # fmt: skip
+    ax.legend(handles=[Patch(color=BLUE, label="WKrawler completo (com validadores)"), Patch(color=ORANGE, label="Só expressões regulares")], loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=1, frameon=False, fontsize=10)  # fmt: skip
     fig.tight_layout()
     _save(fig, out, "fig_baseline_regex")
+
+
+CLASS_LABELS = {
+    "addresses": "Endereços físicos", "btc_wallets": "Carteira BTC", "codice_fiscale": "Codice Fiscale",
+    "cpfs": "CPF", "dnis": "DNI/NIE", "doge_wallets": "Carteira DOGE", "emails": "E-mails",
+    "eth_wallets": "Carteira ETH", "inns": "INN", "ltc_wallets": "Carteira LTC", "names": "Nomes humanos",
+    "ninos": "NINO", "onion_addresses": "Endereços onion v3", "password_hashes": "Hashes de senha",
+    "phones": "Telefones", "snils": "SNILS", "sol_wallets": "Carteira SOL", "ssns": "SSN",
+    "trx_wallets": "Carteira TRX", "usernames": "Usernames", "xmr_wallets": "Carteira XMR", "xrp_wallets": "Carteira XRP",
+}  # fmt: skip
+
+
+def fig_heatmap(run: Path, out: Path) -> None:
+    """P, R and F1 per class for both engines; 1.00 is pale so that the classes below 1.00 stand out."""
+    f = run / "benchmark_metrics.json"
+    if not f.exists():
+        return
+    import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap
+
+    data = json.loads(f.read_text(encoding="utf-8"))
+    classes = [c for c, v in data["native"]["classes"].items() if v["expected_count"] > 0]
+    order = sorted(classes, key=lambda c: (data["native"]["classes"][c]["f1_score"], data["spa"]["classes"][c]["f1_score"], c))
+    cols = [(e, k) for e in ("native", "spa") for k in ("precision", "recall", "f1_score")]
+    grid = np.array([[data[e]["classes"][c][k] for e, k in cols] for c in order], dtype=float)
+    cmap = LinearSegmentedColormap.from_list(
+        "wk", [(0.0, "#9c2a00"), (0.5, "#f47230"), (0.8, "#fcc08f"), (0.92, "#fde3cc"), (1.0, "#f4f4f4")]
+    )
+    fig, ax = plt.subplots(figsize=(5.8, 0.175 * len(order) + 1.1))
+    # leave a gap between the two engines by drawing each block separately
+    for block, x0 in ((slice(0, 3), 0), (slice(3, 6), 3.35)):
+        sub = grid[:, block]
+        ax.imshow(sub, cmap=cmap, vmin=0.5, vmax=1.0, aspect="auto", extent=(x0 - 0.5, x0 + 2.5, len(order) - 0.5, -0.5))
+        for i in range(sub.shape[0]):
+            for j in range(3):
+                v = sub[i, j]
+                dark = v < 0.7
+                ax.text(x0 + j, i, _num(v, 2), ha="center", va="center", fontsize=8.5,
+                        color="white" if dark else INK, fontweight="bold" if v < 0.995 else "normal")  # fmt: skip
+    ax.set_xlim(-0.5, 5.85)
+    ax.set_ylim(len(order) - 0.5, -0.5)
+    ax.set_xticks([0, 1, 2, 3.35, 4.35, 5.35])
+    ax.set_xticklabels(["P", "R", "F1"] * 2, fontsize=9)
+    ax.xaxis.tick_top()
+    ax.set_yticks(range(len(order)))
+    ax.set_yticklabels([f"{CLASS_LABELS.get(c, c)} ({data['native']['classes'][c]['expected_count']})" for c in order], fontsize=8.5)
+    ax.tick_params(length=0)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.text(1, -1.6, "cURL", ha="center", fontsize=9.5, color=BLUE, fontweight="bold")
+    ax.text(4.35, -1.6, "SPA (Chromium)", ha="center", fontsize=9.5, color="#1757ac", fontweight="bold")
+    fig.tight_layout()
+    _save(fig, out, "fig_heatmap_classes")
 
 
 def fig_extraction(run: Path, compare_dir: Path, out: Path) -> None:
@@ -214,24 +279,26 @@ def fig_extraction(run: Path, compare_dir: Path, out: Path) -> None:
         ("bulk_extractor", ORANGE, bulk["emails"]["f1"], bulk["phones"]["f1"]),
     ]  # fmt: skip
     partial = bulk["phones (parcial)"]["f1"]
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=(5.8, 3.3))  # drawn at the printed size
     h = 0.26
     for g, name in enumerate(("e-mails", "telefones")):
         for i, (label, color, f_mail, f_phone) in enumerate(series):
             value = (f_mail, f_phone)[g]
             y = g + (i - 1) * h
             ax.barh(y, value, height=h - 0.03, color=color, edgecolor="white", linewidth=2)
-            extra = f"   (aceitando número truncado: {_num(partial, 2)})" if (g == 1 and label == "bulk_extractor") else ""
-            ax.text(value + 0.01, y, _num(value, 2) + extra, va="center", fontsize=9)
+            extra = f"  ({_num(partial, 2)} se aceitar o número truncado)" if (g == 1 and label == "bulk_extractor") else ""
+            ax.text(value + 0.01, y, _num(value, 2) + extra, va="center", fontsize=8.5)
     ax.set_yticks([0, 1])
-    ax.set_yticklabels(["e-mails", "telefones"])
+    ax.set_yticklabels(["e-mails", "telefones"], fontsize=10)
     ax.invert_yaxis()
-    ax.set_xlim(0, 1.4)
-    ax.set_xlabel("F1 (corpus FEWK)")
+    ax.set_xlim(0, 1.2)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.tick_params(axis="x", labelsize=9)
+    ax.set_xlabel("F1 (corpus FEWK)", fontsize=9)
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
-    ax.legend(handles=[Patch(color=c, label=l) for l, c, *_ in series], loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, frameon=False, fontsize=9)
+    ax.legend(handles=[Patch(color=c, label=l) for l, c, *_ in series], loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, frameon=False, fontsize=8.5, columnspacing=1.2, handlelength=1.2)
     ax.set_title("Extração nas classes que o bulk_extractor suporta", fontsize=10, loc="left")
     fig.tight_layout()
     _save(fig, out, "fig_extracao_bulk_extractor")
@@ -247,9 +314,12 @@ def main() -> int:
     timing = json.loads((run / "timing" / "summary.json").read_text(encoding="utf-8"))
     cdir = run / "compare"
     compare = json.loads((cdir / "summary.json").read_text(encoding="utf-8")) if (cdir / "summary.json").exists() else {}
-    fig_time_memory(timing, compare, out)
+    nj = run / "timing_nojitter" / "summary.json"
+    timing_nojitter = json.loads(nj.read_text(encoding="utf-8")) if nj.exists() else None
+    fig_time_memory(timing, compare, out, timing_nojitter)
     fig_coverage(run, compare, out)
     fig_baseline(run, out)
+    fig_heatmap(run, out)
     fig_extraction(run, cdir, out)
     return 0
 

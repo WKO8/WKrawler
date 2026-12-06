@@ -220,7 +220,8 @@ async def run_full_benchmark():
                 f"{s_t:.2f} segundos | cURL é {speed_ratio:.1f}x mais rápido; carimbo TSA: "
                 f"{tm['native']['t_tsa_s']:.2f} s e {tm['spa']['t_tsa_s']:.2f} s |"
                 if tm
-                else f"{s_t:.2f} segundos | cURL é {speed_ratio:.1f}x mais rápido |"
+                else f"| **{time_label}** | {n_t:.2f} segundos | "
+                f"{s_t:.2f} segundos | cURL é {speed_ratio:.1f}x mais rápido |"
             ),
             (
                 f"| **{mem_label}** | {n_m:.1f} MB | "

@@ -44,10 +44,15 @@ $PY -m benchmarks.metrics.benchmark_runner 2>&1 | tail -5
 $PY -m benchmarks.metrics.baseline_runner 2>&1 | tail -5
 unset WKRAWLER_REPORT_DIR
 
-step "4. Tempo e memória com TSA real (DigiCert), $REPS repetições por motor"
-echo "Não use o computador durante esta etapa (até $(( REPS * 2 * 130 / 60 + 5 )) min)."
-$PY -m benchmarks.metrics.timing_runner --out "$OUT/timing" --reps "$REPS" --warmup 3 --tsa-url http://timestamp.digicert.com --load-threshold 1.5 --pause 5
+step "4a. Tempo e memória com TSA real (DigiCert), $REPS repetições por motor, configuração operacional (jitter ligado)"
+echo "Não use o computador durante esta etapa."
+$PY -m benchmarks.metrics.timing_runner --out "$OUT/timing" --reps "$REPS" --warmup 3 --tsa-url http://timestamp.digicert.com --load-threshold 1.5 --pause 5 --jitter on
 echo "timing exit code: $?"
+
+step "4b. Tempo e memória em modo de benchmark (jitter desligado), $REPS repetições por motor"
+echo "Mesmo código e corpus; só o atraso anti-bloqueio é suprimido, para comparar a coleta com Wget, Scrapy e Browsertrix."
+$PY -m benchmarks.metrics.timing_runner --out "$OUT/timing_nojitter" --reps "$REPS" --warmup 3 --tsa-url http://timestamp.digicert.com --load-threshold 1.5 --pause 5 --jitter off
+echo "timing (sem jitter) exit code: $?"
 
 step "5. Comparação com outras ferramentas (Wget, Scrapy, Browsertrix, bulk_extractor), $REPS repetições"
 CPY=".venv-compare/bin/python"
