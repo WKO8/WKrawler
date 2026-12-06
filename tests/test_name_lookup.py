@@ -40,3 +40,20 @@ def test_shipped_table_is_small_and_plausible():
 def test_extractor_uses_table():
     names = ForensicNameExtractor.extract_names("Contato: Maria Silva e João Pereira. Clique Aqui para Download.")
     assert {"Maria Silva", "João Pereira"} <= names
+
+
+def test_lookup_truthiness_does_not_build_the_union(monkeypatch):
+    """`if lookup:` runs per name candidate; it must not materialise first|last each time (was ~18 ms/call)."""
+    lk = NameLookup({"Maria"}, {"Silva"})
+    calls = []
+    real = NameLookup.__len__
+
+    def spy(self):
+        calls.append(1)
+        return real(self)
+
+    monkeypatch.setattr(NameLookup, "__len__", spy)
+    assert all(bool(lk) for _ in range(1000))
+    assert not calls
+    assert not NameLookup(set(), set())
+    assert len(lk) == len(lk) == 2

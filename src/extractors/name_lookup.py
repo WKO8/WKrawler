@@ -45,6 +45,7 @@ class NameLookup:
     def __init__(self, first_names: set[str], last_names: set[str]) -> None:
         self._first_names = first_names
         self._last_names = last_names
+        self._size: int | None = None
 
     @classmethod
     def from_file(cls, path: Path = DATA_FILE) -> NameLookup:
@@ -70,7 +71,13 @@ class NameLookup:
         return self._key(token) in self._last_names
 
     def __len__(self) -> int:
-        return len(self._first_names | self._last_names)
+        # Computed once: the union of both sets is large, and `if lookup:` calls this on every name candidate.
+        if self._size is None:
+            self._size = len(self._first_names | self._last_names)
+        return self._size
+
+    def __bool__(self) -> bool:
+        return bool(self._first_names or self._last_names)
 
 
 @functools.cache

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import random
 from typing import ClassVar
 
@@ -55,7 +56,13 @@ class SecurityUtils:
 
     @staticmethod
     async def apply_jitter(min_delay: float = 1.0, max_delay: float = 3.0) -> None:
-        """Aplica delay aleatório realista para simular navegabilidade humana e evitar bloqueios."""
+        """Aplica delay aleatório realista para simular navegabilidade humana e evitar bloqueios.
+
+        Modo de benchmark: com WKRAWLER_JITTER=off o atraso é suprimido, para medir só o custo da coleta.
+        Nunca use isso contra alvos reais; o padrão (ligado) é o comportamento operacional.
+        """
+        if os.environ.get("WKRAWLER_JITTER", "on").strip().lower() in ("off", "0", "false", "no"):
+            return
         delay = random.uniform(min_delay, max_delay)
         await asyncio.sleep(delay)
 
