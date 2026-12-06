@@ -48,7 +48,7 @@ def test_national_and_international_ids():
     assert HTMLParser.is_valid_dni_nie("X0000000T") is True
 
     # Codice Fiscale (Italy)
-    assert HTMLParser.CODICE_FISCALE_REGEX.match("RSSMRA85M01H501Z") is not None
+    assert HTMLParser.CODICE_FISCALE_REGEX.match("RSSMRA85M01H501Q") is not None
 
     # NINO (United Kingdom)
     assert HTMLParser.NINO_REGEX.match("JH 12 34 56 A") is not None
@@ -77,7 +77,7 @@ def test_excel_cell_overflow_protection(tmp_path):
         cpfs={"529.982.247-25"},
         ssns={"123-45-6789"},
         dnis={"12345678Z"},
-        codice_fiscale={"RSSMRA85M01H501Z"},
+        codice_fiscale={"RSSMRA85M01H501Q"},
         ninos={"JH123456A"},
         snils={"112-233-445 95"},
         inns={"7707083893"},
@@ -135,7 +135,7 @@ class MockServerHandler(http.server.SimpleHTTPRequestHandler):
                     <li>CPF: 529.982.247-25</li>
                     <li>SSN: 123-45-6789</li>
                     <li>DNI: 12345678Z</li>
-                    <li>Codice Fiscale: RSSMRA85M01H501Z</li>
+                    <li>Codice Fiscale: RSSMRA85M01H501Q</li>
                     <li>NINO: JH 12 34 56 A</li>
                     <li>SNILS: 112-233-445 95</li>
                     <li>INN: 7707083893</li>
@@ -250,7 +250,7 @@ async def _async_test_full_crawler_pipeline_and_audit():
         assert "529.982.247-25" in txt_content  # CPF
         assert "123-45-6789" in txt_content  # SSN
         assert "12345678Z" in txt_content  # DNI
-        assert "RSSMRA85M01H501Z" in txt_content  # Codice Fiscale
+        assert "RSSMRA85M01H501Q" in txt_content  # Codice Fiscale
         assert "JH123456A" in txt_content or "JH 12 34 56 A" in txt_content  # NINO
         assert "112-233-445 95" in txt_content  # SNILS
         assert "7707083893" in txt_content  # INN

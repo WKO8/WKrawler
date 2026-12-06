@@ -20,6 +20,7 @@ from typing import Any
 from src.exceptions import (
     ManifestNotFoundError,
 )
+from src.forensics.key_store import write_private_key
 from src.forensics.integrity import (
     IGNORED_EVIDENCE_FILES,
     CaseIntegrityTracker,
@@ -49,8 +50,13 @@ class CaseAuditor(ICaseAuditor):
         secret_key: str | None = None,
         tsa_url: str | None = "http://timestamp.digicert.com",
         integrity_tracker: CaseIntegrityTracker | None = None,
+        key_dir: str | Path | None = None,
     ) -> dict[str, Any]:
-        """Realiza o selamento criptográfico final com Ed25519 e Carimbo do Tempo TSA RFC 3161."""
+        """Realiza o selamento criptográfico final com Ed25519 e Carimbo do Tempo TSA RFC 3161.
+
+        Quando nenhuma chave é fornecida, uma chave Ed25519 é gerada e a parte privada é gravada FORA
+        da pasta de evidências (ver ``key_store``), para que quem recebe o pacote não receba a chave.
+        """
         ev_path = Path(evidence_dir)
 
         if integrity_tracker:
@@ -61,7 +67,7 @@ class CaseAuditor(ICaseAuditor):
         manifest_path = ev_path / "integrity.sha256"
         sig_path = ev_path / "integrity.sha256.sig"
         pub_key_path = ev_path / "ed25519_public.pem"
-        priv_key_path = ev_path / "ed25519_private.pem"
+        private_key_path: Path | None = None
 
         if not manifest_path.is_file():
             raise ManifestNotFoundError(f"Manifest integrity.sha256 not found in {evidence_dir}")
@@ -78,9 +84,7 @@ class CaseAuditor(ICaseAuditor):
             signer = Ed25519Signer.from_seed(secret_key)
         else:
             signer = Ed25519Signer.generate()
-            pem_priv = signer.export_private_key_pem()
-            with open(priv_key_path, "wb") as f:
-                f.write(pem_priv)
+            private_key_path = write_private_key(signer.export_private_key_pem(), ev_path.parent.name, key_dir)
 
         pem_pub_bytes = signer.export_public_key_pem()
         pem_pub = pem_pub_bytes.decode("utf-8")
@@ -110,6 +114,9 @@ class CaseAuditor(ICaseAuditor):
             tsa_info = client.request_timestamp_for_manifest(manifest_path)
             seal_data["tsa_timestamp"] = tsa_info
 
+        # The location of the private key is returned to the operator but never written into the package.
+        if private_key_path is not None:
+            return {**seal_data, "private_key_path": str(private_key_path)}
         return seal_data
 
     def _update_manifests_fallback(self, ev_path: Path) -> None:

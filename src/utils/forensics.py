@@ -133,6 +133,7 @@ class ForensicUtils:
         secret_key: str | None = None,
         tsa_url: str | None = "http://timestamp.digicert.com",
         integrity_tracker: CaseIntegrityTracker | None = None,
+        key_dir: str | None = None,
     ) -> dict[str, Any]:
         """Realiza o selamento criptográfico final com Ed25519 e Carimbo do Tempo TSA RFC 3161."""
         return cls._auditor.seal_case(
@@ -140,6 +141,7 @@ class ForensicUtils:
             secret_key=secret_key,
             tsa_url=tsa_url,
             integrity_tracker=integrity_tracker,
+            key_dir=key_dir,
         )
 
     @classmethod

@@ -59,6 +59,23 @@ async def main():
         help="Segredo ou caminho do arquivo PEM da chave privada Ed25519 para assinatura digital",
     )
     parser.add_argument(
+        "--regex-only",
+        action="store_true",
+        help=(
+            "Baseline experimental: mantém os mesmos padrões, mas desliga os validadores determinísticos "
+            "(dígitos de controle, checksums, faixas). Não usar em perícia real"
+        ),
+    )
+    parser.add_argument(
+        "--key-dir",
+        type=str,
+        default=None,
+        help=(
+            "Diretório onde gravar a chave privada Ed25519 gerada (fora da pasta de evidências). "
+            "Padrão: variável WKRAWLER_KEY_DIR ou o diretório de dados do usuário"
+        ),
+    )
+    parser.add_argument(
         "--tsa-url",
         type=str,
         default="http://timestamp.digicert.com",
@@ -204,6 +221,7 @@ async def main():
         profile=profile,
         keywords=keywords,
         sign_key=args.sign_key,
+        key_dir=args.key_dir,
         timeout=args.timeout,
         pcap=args.pcap,
         pcap_interface=args.pcap_interface,
@@ -213,6 +231,7 @@ async def main():
         badge_id=args.badge_id,
         agency=args.agency,
         capture_screenshot=args.capture_screenshot,
+        regex_only=args.regex_only,
     )
 
     try:

@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 from selectolax.parser import HTMLParser as SelectoParser
 
 from src.extractors.entity_extractor import ForensicEntityExtractor
-from src.extractors.name_extractor import ForensicNameExtractor, get_names_dataset
+from src.extractors.name_extractor import ForensicNameExtractor
 from src.extractors.validators import (
     CNPJValidator,
     CodiceFiscaleValidator,
@@ -31,12 +31,6 @@ from src.models.schemas import PageData
 
 load_dotenv()
 logger = logging.getLogger(__name__)
-
-
-# Backwards compatibility helper for get_nd
-def get_nd() -> Any:
-    """Backward compatible helper for NameDataset."""
-    return get_names_dataset()
 
 
 class HTMLParser:
@@ -103,6 +97,17 @@ class HTMLParser:
         snils_validator=_snils_val,
         inn_validator=_inn_val,
     )
+
+    _default_entity_extractor = _entity_extractor
+
+    @classmethod
+    def set_regex_only(cls, enabled: bool) -> None:
+        """Switch between the full extractor and the regex-only baseline (same patterns, no validators)."""
+        cls._entity_extractor = (
+            ForensicEntityExtractor(validate_ids=False, validate_wallets=False)
+            if enabled
+            else cls._default_entity_extractor
+        )
 
     @classmethod
     def _clean_name(cls, name: str) -> str:
@@ -304,7 +309,11 @@ class HTMLParser:
 
             raw_onions = set(entities["onion_addresses"])
             for target_url in all_urls_to_check:
-                raw_onions.update(cls.ONION_V3_REGEX.findall(target_url))
+                raw_onions.update(
+                    o
+                    for o in cls.ONION_V3_REGEX.findall(target_url)
+                    if not cls._entity_extractor.validate_wallets or cls._entity_extractor.onion_validator.validate(o)
+                )
             onion_addresses = {o.lower() for o in raw_onions}
 
             ssh_keys = set(cls.SSH_KEY_REGEX.findall(html)) | set(cls.SSH_KEY_REGEX.findall(text))

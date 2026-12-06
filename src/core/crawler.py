@@ -57,6 +57,7 @@ class AsyncCrawler:
         profile: str = "desktop",
         keywords: list[str] | None = None,
         sign_key: str | None = None,
+        key_dir: str | None = None,
         timeout: int = 60,
         pcap: bool = False,
         pcap_interface: str = "any",
@@ -66,6 +67,7 @@ class AsyncCrawler:
         badge_id: str | None = None,
         agency: str | None = None,
         capture_screenshot: bool = False,
+        regex_only: bool = False,
         engine_instance: ICrawlEngine | None = None,
         proxy_mgr: ProxyManager | None = None,
         tor_mgr: TorManager | None = None,
@@ -87,6 +89,9 @@ class AsyncCrawler:
         self.profile = profile
         self.keywords = keywords or []
         self.sign_key = sign_key
+        self.key_dir = key_dir
+        self.regex_only = regex_only
+        HTMLParser.set_regex_only(regex_only)
         self.timeout = timeout
         self.pcap = pcap
         self.pcap_interface = pcap_interface
@@ -591,6 +596,7 @@ class AsyncCrawler:
         metadata["max_depth"] = self.max_depth
         metadata["selected_engine"] = self.engine
         metadata["profile"] = self.profile
+        metadata["regex_only"] = self.regex_only
         metadata["keywords"] = self.keywords
         metadata["proxy_configured"] = self.proxy
         metadata["pcap_enabled"] = self.pcap
@@ -682,10 +688,12 @@ class AsyncCrawler:
             print("[DEBUG] hasher tasks encerradas!")
 
         seal_info = ForensicUtils.seal_integrity_manifest(
-            self.case_paths["evidence"], self.sign_key, self.tsa_url, self.integrity_tracker
+            self.case_paths["evidence"], self.sign_key, self.tsa_url, self.integrity_tracker, self.key_dir
         )
 
         print(f"\n[*] Investigação e captura concluídas. {len(self.visited)} URLs visitadas.")
         m_hash = str(seal_info.get("manifest_sha256") or "")
         print(f"[*] Selamento Criptográfico: {seal_info.get('signature_alg')} - Hash: {m_hash[:16]}...")
+        if seal_info.get("private_key_path"):
+            print(f"[*] Chave privada Ed25519 gravada FORA da pasta de evidências: {seal_info['private_key_path']}")
         print(f"[*] Pasta do Caso Preservada em: {self.case_paths['root']}")
