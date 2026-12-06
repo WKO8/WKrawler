@@ -10,6 +10,9 @@ Standard used for every figure (follow it for new ones):
 
 Usage (matplotlib is in .venv-compare):
     .venv-compare/bin/python -m benchmarks.metrics.charts --run measurements/<dir> [--out measurements/<dir>/figures]
+    .venv-compare/bin/python -m benchmarks.metrics.charts --run measurements/<dir> --lang en --out <dir>/en
+
+``--lang`` (``pt`` by default, or ``en``) sets the language of every label and the decimal separator.
 """
 
 from __future__ import annotations
@@ -31,6 +34,57 @@ ORANGE = "#f47230"
 INK = "#191919"
 MUTED = "#666666"
 GRID = "#e6e6e6"
+
+LANG = "pt"  # set by --lang before any figure is drawn
+
+STRINGS = {
+    "pt": {
+        "nojitter": "sem jitter",
+        "time_title": "Tempo de execução",
+        "mem_title": "Pico de memória",
+        "time_xlabel": "segundos (escala log.)",
+        "mem_xlabel": "megabytes (escala log.)",
+        "legend_wk": "WKrawler (inclui extração, selamento e carimbo)",
+        "legend_others_collect": "Outras ferramentas (só coleta)",
+        "pages_title": "Páginas adquiridas (de 5)",
+        "attachments_title": "Anexos baixados (de 6)",
+        "pct_expected": "% do esperado",
+        "legend_others": "Outras ferramentas",
+        "precision": "precisão",
+        "legend_full": "WKrawler completo (com validadores)",
+        "legend_regex": "Só expressões regulares",
+        "emails": "e-mails",
+        "phones": "telefones",
+        "truncated": "se aceitar o número truncado",
+        "f1_label": "F1 (corpus FEWK)",
+        "bulk_title": "Extração nas classes que o bulk_extractor suporta",
+    },
+    "en": {
+        "nojitter": "no jitter",
+        "time_title": "Run time",
+        "mem_title": "Peak memory",
+        "time_xlabel": "seconds (log scale)",
+        "mem_xlabel": "megabytes (log scale)",
+        "legend_wk": "WKrawler (includes extraction, sealing and timestamp)",
+        "legend_others_collect": "Other tools (collection only)",
+        "pages_title": "Pages acquired (of 5)",
+        "attachments_title": "Attachments downloaded (of 6)",
+        "pct_expected": "% of expected",
+        "legend_others": "Other tools",
+        "precision": "precision",
+        "legend_full": "Full WKrawler (with validators)",
+        "legend_regex": "Regular expressions only",
+        "emails": "emails",
+        "phones": "phone numbers",
+        "truncated": "if the truncated number is accepted",
+        "f1_label": "F1 (FEWK corpus)",
+        "bulk_title": "Extraction in the classes bulk_extractor supports",
+    },
+}
+
+
+def _t(key: str) -> str:
+    return STRINGS[LANG][key]
 
 plt.rcParams.update(
     {
@@ -60,7 +114,8 @@ def _save(fig: plt.Figure, out: Path, name: str) -> None:
 
 
 def _num(x: float, decimals: int = 1) -> str:
-    return f"{x:.{decimals}f}".replace(".", ",")
+    text = f"{x:.{decimals}f}"
+    return text.replace(".", ",") if LANG == "pt" else text
 
 
 def _bars(ax: plt.Axes, rows: list[dict[str, Any]], key: str, unit: str, fs: float = 8.5) -> None:
@@ -98,8 +153,8 @@ def fig_time_memory(
     ]  # fmt: skip
     if timing_nojitter:
         rows += [
-            {"label": "WKrawler cURL (sem jitter)", "ours": True, "t": st(timing_nojitter["native"], "t_total_s"), "m": st(timing_nojitter["native"], "peak_pss_tree_mb")},
-            {"label": "WKrawler SPA (sem jitter)", "ours": True, "t": st(timing_nojitter["spa"], "t_total_s"), "m": st(timing_nojitter["spa"], "peak_pss_tree_mb")},
+            {"label": f"WKrawler cURL ({_t('nojitter')})", "ours": True, "t": st(timing_nojitter["native"], "t_total_s"), "m": st(timing_nojitter["native"], "peak_pss_tree_mb")},
+            {"label": f"WKrawler SPA ({_t('nojitter')})", "ours": True, "t": st(timing_nojitter["spa"], "t_total_s"), "m": st(timing_nojitter["spa"], "peak_pss_tree_mb")},
         ]  # fmt: skip
     names = {"wget": "Wget (WARC)", "scrapy": "Scrapy", "browsertrix": "Browsertrix"}
     for tool, label in names.items():
@@ -113,12 +168,12 @@ def fig_time_memory(
     a2.set_xlim(3, 15000)
     _bars(a1, rows, "t", "s")
     _bars(a2, rows, "m", "MB")
-    a1.set_title("Tempo de execução", fontsize=9.5, loc="left")
-    a2.set_title("Pico de memória", fontsize=9.5, loc="left")
-    a1.set_xlabel("segundos (escala log.)", fontsize=8.5)
-    a2.set_xlabel("megabytes (escala log.)", fontsize=8.5)
+    a1.set_title(_t("time_title"), fontsize=9.5, loc="left")
+    a2.set_title(_t("mem_title"), fontsize=9.5, loc="left")
+    a1.set_xlabel(_t("time_xlabel"), fontsize=8.5)
+    a2.set_xlabel(_t("mem_xlabel"), fontsize=8.5)
     fig.legend(
-        handles=[Patch(color=BLUE, label="WKrawler (inclui extração, selamento e carimbo)"), Patch(color=ORANGE, label="Outras ferramentas (só coleta)")],
+        handles=[Patch(color=BLUE, label=_t("legend_wk")), Patch(color=ORANGE, label=_t("legend_others_collect"))],
         loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 0.05 / fig_h), fontsize=8.5,
     )  # fmt: skip
     fig.subplots_adjust(left=0.31, right=0.99, top=1 - 0.35 / fig_h, bottom=0.9 / fig_h)  # explicit margins: tight_layout ignores the legend
@@ -153,13 +208,13 @@ def fig_coverage(run: Path, compare: dict[str, Any], out: Path) -> None:
             items.append((label, False, (round(b["metrics"]["pages_captured"]["median"]), b["pages_expected"]),
                           (round(b["metrics"]["attachments_captured"]["median"]), b["attachments_expected"])))  # fmt: skip
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
-    for ax, idx, title in ((axes[0], 2, "Páginas adquiridas (de 5)"), (axes[1], 3, "Anexos baixados (de 6)")):
+    for ax, idx, title in ((axes[0], 2, _t("pages_title")), (axes[1], 3, _t("attachments_title"))):
         for y, it in enumerate(items):
             got, total = it[idx]
             ax.barh(y, got / total * 100, height=0.55, color=BLUE if it[1] else ORANGE, edgecolor="white", linewidth=2)
             ax.text(got / total * 100 + 1.5, y, f"{got}/{total}", va="center", fontsize=9)
         ax.set_xlim(0, 115)
-        ax.set_xlabel("% do esperado")
+        ax.set_xlabel(_t("pct_expected"))
         ax.set_title(title, fontsize=10, loc="left")
         ax.xaxis.grid(True, color=GRID, linewidth=0.8)
         ax.set_axisbelow(True)
@@ -167,7 +222,7 @@ def fig_coverage(run: Path, compare: dict[str, Any], out: Path) -> None:
     axes[0].set_yticks(range(len(items)))
     axes[0].set_yticklabels([i[0] for i in items])
     axes[0].invert_yaxis()
-    fig.legend(handles=[Patch(color=BLUE, label="WKrawler"), Patch(color=ORANGE, label="Outras ferramentas")], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.08))  # fmt: skip
+    fig.legend(handles=[Patch(color=BLUE, label="WKrawler"), Patch(color=ORANGE, label=_t("legend_others"))], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.08))  # fmt: skip
     fig.tight_layout()
     _save(fig, out, "fig_cobertura")
 
@@ -201,27 +256,38 @@ def fig_baseline(run: Path, out: Path) -> None:
         elif r["p_regex"] < 0.995:
             ax.text(r["p_regex"] + 0.01, y + h / 2, _num(r["p_regex"], 2), va="center", fontsize=9.5)
     ax.set_yticks(range(len(rows)))
-    ax.set_yticklabels([CLASS_LABELS.get(r["cls"], r["cls"]) for r in rows], fontsize=10)
+    ax.set_yticklabels([_class_label(r["cls"]) for r in rows], fontsize=10)
     ax.tick_params(axis="x", labelsize=10)
     ax.invert_yaxis()
     ax.set_xlim(0, 1.12)
-    ax.set_xlabel("precisão", fontsize=10)
+    ax.set_xlabel(_t("precision"), fontsize=10)
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
-    ax.legend(handles=[Patch(color=BLUE, label="WKrawler completo (com validadores)"), Patch(color=ORANGE, label="Só expressões regulares")], loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=1, frameon=False, fontsize=10)  # fmt: skip
+    ax.legend(handles=[Patch(color=BLUE, label=_t("legend_full")), Patch(color=ORANGE, label=_t("legend_regex"))], loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=1, frameon=False, fontsize=10)  # fmt: skip
     fig.tight_layout()
     _save(fig, out, "fig_baseline_regex")
 
 
-CLASS_LABELS = {
+CLASS_LABELS_BY_LANG = {"pt": {
     "addresses": "Endereços físicos", "btc_wallets": "Carteira BTC", "codice_fiscale": "Codice Fiscale",
     "cpfs": "CPF", "dnis": "DNI/NIE", "doge_wallets": "Carteira DOGE", "emails": "E-mails",
     "eth_wallets": "Carteira ETH", "inns": "INN", "ltc_wallets": "Carteira LTC", "names": "Nomes humanos",
     "ninos": "NINO", "onion_addresses": "Endereços onion v3", "password_hashes": "Hashes de senha",
     "phones": "Telefones", "snils": "SNILS", "sol_wallets": "Carteira SOL", "ssns": "SSN",
     "trx_wallets": "Carteira TRX", "usernames": "Usernames", "xmr_wallets": "Carteira XMR", "xrp_wallets": "Carteira XRP",
-}  # fmt: skip
+}, "en": {
+    "addresses": "Street addresses", "btc_wallets": "BTC wallet", "codice_fiscale": "Codice Fiscale",
+    "cpfs": "CPF", "dnis": "DNI/NIE", "doge_wallets": "DOGE wallet", "emails": "Emails",
+    "eth_wallets": "ETH wallet", "inns": "INN", "ltc_wallets": "LTC wallet", "names": "Person names",
+    "ninos": "NINO", "onion_addresses": "Onion v3 addresses", "password_hashes": "Password hashes",
+    "phones": "Phone numbers", "snils": "SNILS", "sol_wallets": "SOL wallet", "ssns": "SSN",
+    "trx_wallets": "TRX wallet", "usernames": "Usernames", "xmr_wallets": "XMR wallet", "xrp_wallets": "XRP wallet",
+}}  # fmt: skip
+
+
+def _class_label(cls: str) -> str:
+    return CLASS_LABELS_BY_LANG[LANG].get(cls, cls)
 
 
 def fig_heatmap(run: Path, out: Path) -> None:
@@ -257,7 +323,7 @@ def fig_heatmap(run: Path, out: Path) -> None:
     ax.set_xticklabels(["P", "R", "F1"] * 2, fontsize=9)
     ax.xaxis.tick_top()
     ax.set_yticks(range(len(order)))
-    ax.set_yticklabels([f"{CLASS_LABELS.get(c, c)} ({data['native']['classes'][c]['expected_count']})" for c in order], fontsize=8.5)
+    ax.set_yticklabels([f"{_class_label(c)} ({data['native']['classes'][c]['expected_count']})" for c in order], fontsize=8.5)
     ax.tick_params(length=0)
     for sp in ax.spines.values():
         sp.set_visible(False)
@@ -281,25 +347,25 @@ def fig_extraction(run: Path, compare_dir: Path, out: Path) -> None:
     partial = bulk["phones (parcial)"]["f1"]
     fig, ax = plt.subplots(figsize=(5.8, 3.3))  # drawn at the printed size
     h = 0.26
-    for g, name in enumerate(("e-mails", "telefones")):
+    for g, name in enumerate((_t("emails"), _t("phones"))):
         for i, (label, color, f_mail, f_phone) in enumerate(series):
             value = (f_mail, f_phone)[g]
             y = g + (i - 1) * h
             ax.barh(y, value, height=h - 0.03, color=color, edgecolor="white", linewidth=2)
-            extra = f"  ({_num(partial, 2)} se aceitar o número truncado)" if (g == 1 and label == "bulk_extractor") else ""
+            extra = f"  ({_num(partial, 2)} {_t('truncated')})" if (g == 1 and label == "bulk_extractor") else ""
             ax.text(value + 0.01, y, _num(value, 2) + extra, va="center", fontsize=8.5)
     ax.set_yticks([0, 1])
-    ax.set_yticklabels(["e-mails", "telefones"], fontsize=10)
+    ax.set_yticklabels([_t("emails"), _t("phones")], fontsize=10)
     ax.invert_yaxis()
     ax.set_xlim(0, 1.2)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.tick_params(axis="x", labelsize=9)
-    ax.set_xlabel("F1 (corpus FEWK)", fontsize=9)
+    ax.set_xlabel(_t("f1_label"), fontsize=9)
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
     ax.legend(handles=[Patch(color=c, label=l) for l, c, *_ in series], loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, frameon=False, fontsize=8.5, columnspacing=1.2, handlelength=1.2)
-    ax.set_title("Extração nas classes que o bulk_extractor suporta", fontsize=10, loc="left")
+    ax.set_title(_t("bulk_title"), fontsize=10, loc="left")
     fig.tight_layout()
     _save(fig, out, "fig_extracao_bulk_extractor")
 
@@ -308,7 +374,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", required=True, help="measurement folder (has timing/ and optionally compare/)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--lang", choices=sorted(STRINGS), default="pt", help="language of the labels (default: pt)")
     args = ap.parse_args()
+    global LANG
+    LANG = args.lang
     run = Path(args.run)
     out = Path(args.out) if args.out else run / "figures"
     timing = json.loads((run / "timing" / "summary.json").read_text(encoding="utf-8"))
